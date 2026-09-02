@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { CvDocument } from "@/components/cv/CvDocument";
 import { ControlPanel } from "@/components/cv/ControlPanel";
+import { AiPanel } from "@/components/cv/AiPanel";
+
 import { defaultCv, normalizeCv, type CvData } from "@/lib/cv-data";
 import { exportCvToPdf } from "@/lib/cv-export";
 import { supabase } from "@/integrations/supabase/client";
