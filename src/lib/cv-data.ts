@@ -430,7 +430,7 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
   const contacts = Array.isArray(raw["contact"])
     ? (raw["contact"] as Record<string, unknown>[])
         .filter((c) => c && typeof c === "object" && str(c["label"]).trim())
-        .map((c) => {
+        .map((c): Contact => {
           const icon = str(c["icon"]);
           const variant = str(c["variant"], "text");
           return {
@@ -447,8 +447,8 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
         })
     : [];
 
-  const sections: Section[] = (Array.isArray(raw["sections"]) ? raw["sections"] : [])
-    .map((s) => {
+  const sections = (Array.isArray(raw["sections"]) ? raw["sections"] : [])
+    .map((s): Section | null => {
       const sec = (s ?? {}) as Record<string, unknown>;
       const base = { id: str(sec["id"]) || newId(), title: str(sec["title"], "Section") };
       switch (str(sec["kind"])) {
@@ -494,7 +494,7 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
           return null;
       }
     })
-    .filter((s): s is Section => s !== null);
+    .filter((s) => s !== null) as Section[];
 
   const t = (raw["theme"] ?? {}) as Record<string, unknown>;
   const base = fallback.theme ?? DEFAULT_THEME;
