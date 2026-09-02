@@ -1,17 +1,8 @@
 import * as React from "react";
 import { Editable } from "./Editable";
-import type { Contact, CvData, Entry, Section } from "@/lib/cv-data";
+import { DEFAULT_THEME, type Contact, type CvData, type Entry, type Section } from "@/lib/cv-data";
 import photo from "@/assets/jeremie_citric.png.asset.json";
 import { Globe, Linkedin, Mail, Phone } from "lucide-react";
-
-const PAPER = "#FFFFFF";
-const BEIGE = "#F1F0EC";
-const INK = "#122F26";
-const BODY = "#3A4642";
-const MUTED = "#7C8783";
-const RULE = "#DCD9D1";
-const SAGE = "#8FB0A0";
-const CITRIC = "#DFF56B";
 
 type Props = {
   cv: CvData;
@@ -23,11 +14,22 @@ type Props = {
 type Block = { key: string; node: React.ReactNode };
 
 export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
+  const theme = { ...DEFAULT_THEME, ...(cv.theme ?? {}) };
+  const PAPER = theme.paper;
+  const BEIGE = theme.headerBg;
+  const INK = theme.ink;
+  const BODY = theme.body;
+  const MUTED = theme.muted;
+  const RULE = theme.rule;
+  const CITRIC = theme.highlight;
+  const ACCENT = theme.accent;
+
   const set = (fn: (draft: CvData) => void) => {
     const next: CvData = JSON.parse(JSON.stringify(cv));
     fn(next);
     onChange(next);
   };
+
 
   const updateSection = (id: string, fn: (s: Section) => void) =>
     set((d) => {
@@ -101,7 +103,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
         }
       : {
           ...common,
-          color: "#0D6260",
+          color: ACCENT,
           textDecoration: "none",
           borderBottom: "none",
         };
@@ -459,7 +461,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                   }}
                 />
                 <div
-                  style={{ marginTop: 14, height: 2, width: 46, background: "#0D6260" }}
+                  style={{ marginTop: 14, height: 2, width: 46, background: ACCENT }}
                 />
                 <div
                   style={{
