@@ -439,7 +439,8 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
             href: str(c["href"]),
             icon: (["globe", "linkedin", "mail", "phone"].includes(icon)
               ? icon
-              : null) as Contact["icon"],
+              : null) as NonNullable<Contact["icon"]> | null,
+
             variant: (["text", "link", "pill"].includes(variant)
               ? variant
               : "text") as Contact["variant"],
