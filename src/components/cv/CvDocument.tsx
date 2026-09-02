@@ -317,9 +317,9 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
           {pageIndex === 0 ? (
             <div
               style={{
-                background: INK,
-                color: PAPER,
-                padding: "20mm 20mm 13mm",
+                background: BEIGE,
+                color: INK,
+                padding: "18mm 20mm 12mm",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "flex-end",
@@ -361,7 +361,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                     marginTop: 12,
                     fontSize: 11.5,
                     lineHeight: 1.7,
-                    opacity: 0.82,
+                    color: BODY,
                   }}
                 >
                   {cv.contact.map((line, i) => (
