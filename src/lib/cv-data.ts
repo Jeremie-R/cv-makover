@@ -27,17 +27,66 @@ export type Section =
   | { id: string; kind: "testimonials"; title: string; items: Testimonial[] }
   | { id: string; kind: "skills"; title: string; rows: SkillRow[]; hidden: string };
 
+export type CvTheme = {
+  /** page background */
+  paper: string;
+  /** header band background */
+  headerBg: string;
+  /** headings / strong text */
+  ink: string;
+  /** body copy */
+  body: string;
+  /** meta / secondary text */
+  muted: string;
+  /** hairlines under section titles */
+  rule: string;
+  /** links + small accent bar under the name */
+  accent: string;
+  /** wide left bars on testimonials / skills */
+  highlight: string;
+  fontFamily: string;
+  baseFontSize: number;
+  nameSize: number;
+  titleSize: number;
+  sectionGap: number;
+  photoSize: number;
+  /** 0-50, where 50 = circle */
+  photoRadius: number;
+  uppercaseTitles: boolean;
+};
+
+export const DEFAULT_THEME: CvTheme = {
+  paper: "#FFFFFF",
+  headerBg: "#F1F0EC",
+  ink: "#122F26",
+  body: "#3A4642",
+  muted: "#7C8783",
+  rule: "#DCD9D1",
+  accent: "#0D6260",
+  highlight: "#DFF56B",
+  fontFamily: '"Jost", "Helvetica Neue", Helvetica, Arial, sans-serif',
+  baseFontSize: 12.5,
+  nameSize: 34,
+  titleSize: 15,
+  sectionGap: 28,
+  photoSize: 132,
+  photoRadius: 50,
+  uppercaseTitles: true,
+};
+
 export type CvData = {
   name: string;
   title: string;
   contact: Contact[];
   photoUrl: string;
+  theme?: CvTheme;
   sections: Section[];
 };
 
 export const CV_VERSION = 1;
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
+
 
 export const defaultCv: CvData = {
   name: "Jeremie Roberrini",
