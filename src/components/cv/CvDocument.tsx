@@ -1,5 +1,6 @@
 import { Editable } from "./Editable";
 import type { CvData, Entry, Section } from "@/lib/cv-data";
+import cutout from "@/assets/jeremie_cutout.png.asset.json";
 
 const PAPER = "#FFFFFF";
 const BEIGE = "#F1F0EC";
