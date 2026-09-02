@@ -1,24 +1,186 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Download, LogIn, LogOut, RotateCcw, Save, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Toaster } from "@/components/ui/sonner";
+import { CvDocument } from "@/components/cv/CvDocument";
+import { ControlPanel } from "@/components/cv/ControlPanel";
+import { defaultCv, type CvData } from "@/lib/cv-data";
+import { exportCvToPdf } from "@/lib/cv-export";
+import { supabase } from "@/integrations/supabase/client";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const LOCAL_KEY = "cv-editor-draft";
+
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "CV Editor — Jeremie Roberrini" },
+      {
+        name: "description",
+        content:
+          "Edit and export Jeremie Roberrini's product design CV as a print-ready, ATS-friendly PDF.",
+      },
+      { property: "og:title", content: "CV Editor — Jeremie Roberrini" },
+      {
+        property: "og:description",
+        content:
+          "Edit and export Jeremie Roberrini's product design CV as a print-ready, ATS-friendly PDF.",
+      },
+    ],
+  }),
+  component: CvEditor,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function CvEditor() {
+  const [cv, setCv] = useState<CvData>(defaultCv);
+  const [email, setEmail] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const pageRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  // Load: cloud copy when signed in, otherwise the local draft.
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const local = localStorage.getItem(LOCAL_KEY);
+      if (local && active) {
+        try {
+          setCv(JSON.parse(local) as CvData);
+        } catch {
+          /* ignore malformed draft */
+        }
+      }
+      const { data } = await supabase.auth.getSession();
+      const user = data.session?.user;
+      if (!user || !active) return;
+      setEmail(user.email ?? null);
+      const { data: row } = await supabase
+        .from("cvs")
+        .select("data")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (row?.data && active) setCv(row.data as unknown as CvData);
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(cv));
+  }, [cv]);
+
+  const save = useCallback(async () => {
+    const { data } = await supabase.auth.getSession();
+    const user = data.session?.user;
+    if (!user) {
+      toast.info("Saved locally. Sign in to keep it in the cloud.");
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase
+      .from("cvs")
+      .upsert(
+        { user_id: user.id, data: cv as unknown as never },
+        { onConflict: "user_id" },
+      );
+    setSaving(false);
+    if (error) toast.error(error.message);
+    else toast.success("Saved to your account");
+  }, [cv]);
+
+  const download = useCallback(async () => {
+    setExporting(true);
+    try {
+      await exportCvToPdf(pageRefs.current, cv);
+      toast.success("PDF downloaded");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Export failed");
+    } finally {
+      setExporting(false);
+    }
+  }, [cv]);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background">
+      <Toaster />
+      <header className="sticky top-0 z-20 border-b border-border/70 bg-background/85 backdrop-blur">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-5 py-3">
+          <div>
+            <h1 className="text-sm font-medium uppercase tracking-[0.18em] text-foreground">
+              CV Editor
+            </h1>
+            <p className="text-xs text-muted-foreground">
+              {email ? `Signed in as ${email}` : "Working from a local draft"}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setCv(defaultCv);
+                toast.success("Reset to the original CV");
+              }}
+            >
+              <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Reset
+            </Button>
+            {email ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={async () => {
+                  await supabase.auth.signOut();
+                  setEmail(null);
+                  toast.success("Signed out");
+                }}
+              >
+                <LogOut className="mr-1.5 h-3.5 w-3.5" /> Sign out
+              </Button>
+            ) : (
+              <Button variant="ghost" size="sm" asChild>
+                <Link to="/auth">
+                  <LogIn className="mr-1.5 h-3.5 w-3.5" /> Sign in
+                </Link>
+              </Button>
+            )}
+            <Button variant="secondary" size="sm" onClick={save} disabled={saving}>
+              {saving ? (
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Save className="mr-1.5 h-3.5 w-3.5" />
+              )}
+              Save
+            </Button>
+            <Button size="sm" onClick={download} disabled={exporting}>
+              {exporting ? (
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="mr-1.5 h-3.5 w-3.5" />
+              )}
+              Download PDF
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto flex max-w-[1600px] flex-col-reverse gap-8 px-5 py-8 lg:flex-row">
+        <section className="min-w-0 flex-1">
+          <div className="overflow-x-auto pb-4">
+            <div className="origin-top-left scale-[0.62] sm:scale-75 lg:scale-90 xl:scale-100">
+              <CvDocument cv={cv} editable onChange={setCv} pageRefs={pageRefs} />
+            </div>
+          </div>
+        </section>
+        <aside className="w-full shrink-0 lg:w-[380px]">
+          <p className="mb-3 text-xs text-muted-foreground">
+            Click any text on the page to edit it. Use the controls below to add,
+            remove, reorder, and manage hidden keywords.
+          </p>
+          <ControlPanel cv={cv} onChange={setCv} />
+        </aside>
+      </main>
     </div>
   );
 }
