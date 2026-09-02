@@ -294,14 +294,47 @@ export function cvPlainText(cv: CvData): string {
 }
 
 function migrateStringContacts(lines: string[]): Contact[] {
-  return lines.map((label) => ({
-    id: newId(),
-    label,
-    href: "",
-    icon: null,
-    variant: "text" as const,
-  }));
+  const out: Contact[] = [];
+  for (const line of lines) {
+    for (const raw of line.split("·")) {
+      const label = raw.trim();
+      if (!label) continue;
+      const lower = label.toLowerCase();
+      if (/^[\w.+-]+@[\w-]+\.[\w.]+$/.test(label)) {
+        out.push({ id: newId(), label, href: `mailto:${label}`, icon: "mail", variant: "link" });
+      } else if (/^\+?[\d\s()-]{7,}$/.test(label)) {
+        out.push({
+          id: newId(),
+          label,
+          href: `tel:${label.replace(/[^\d+]/g, "")}`,
+          icon: "phone",
+          variant: "link",
+        });
+      } else if (lower.startsWith("in/") || lower.includes("linkedin")) {
+        const handle = label.replace(/^in\//i, "");
+        out.push({
+          id: newId(),
+          label: `in/${handle}`,
+          href: `https://www.linkedin.com/in/${handle}`,
+          icon: "linkedin",
+          variant: "pill",
+        });
+      } else if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(label) && !lower.startsWith("languages")) {
+        out.push({
+          id: newId(),
+          label,
+          href: `https://${label}`,
+          icon: "globe",
+          variant: "pill",
+        });
+      } else {
+        out.push({ id: newId(), label, href: "", icon: null, variant: "text" });
+      }
+    }
+  }
+  return out;
 }
+
 
 /** Upgrade a stored CV that used the older string-array contact format. */
 export function normalizeCv(data: unknown): CvData {
