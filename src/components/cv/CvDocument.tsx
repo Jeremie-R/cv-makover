@@ -180,14 +180,19 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
           node: (
             <div
               style={{
-                marginBottom: 10,
-                padding: "9px 14px",
-                borderRadius: 16,
-                background: "rgba(143,176,160,0.10)",
-                borderLeft: `2px solid ${SAGE}`,
+                marginBottom: 16,
+                padding: "0 0 0 14px",
+                borderLeft: `3px solid ${CITRIC}`,
               }}
             >
-              <div style={{ fontStyle: "italic", color: BODY, fontSize: 12 }}>
+              <div
+                style={{
+                  fontStyle: "italic",
+                  color: BODY,
+                  fontSize: 11.5,
+                  lineHeight: 1.55,
+                }}
+              >
                 <Editable
                   value={t.quote}
                   editable={editable}
@@ -205,10 +210,10 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
               </div>
               <div
                 style={{
-                  marginTop: 5,
-                  fontSize: 10,
+                  marginTop: 6,
+                  fontSize: 9.5,
                   fontWeight: 500,
-                  letterSpacing: "0.08em",
+                  letterSpacing: "0.09em",
                   textTransform: "uppercase",
                   color: INK,
                 }}
@@ -238,21 +243,23 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
       push({
         key: section.id,
         node: (
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "120px 1fr",
+              rowGap: 4,
+              columnGap: 16,
+              fontSize: 12,
+            }}
+          >
             {section.rows.map((r) => (
-              <div
-                key={r.id}
-                style={{
-                  display: "flex",
-                  fontSize: 12,
-                  gap: 10,
-                  padding: "7px 14px",
-                  borderRadius: 999,
-                  background: "rgba(18,47,38,0.045)",
-                }}
-              >
+              <div key={r.id} style={{ display: "contents" }}>
                 <div
-                  style={{ width: 112, fontWeight: 500, color: INK, flexShrink: 0 }}
+                  style={{
+                    fontWeight: 500,
+                    color: INK,
+                    letterSpacing: "0.04em",
+                  }}
                 >
                   <Editable
                     value={r.label}
@@ -269,7 +276,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                     className="outline-none"
                   />
                 </div>
-                <div style={{ flex: 1, color: BODY }}>
+                <div style={{ color: BODY, lineHeight: 1.5 }}>
                   <Editable
                     value={r.list}
                     editable={editable}

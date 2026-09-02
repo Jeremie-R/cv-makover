@@ -166,7 +166,7 @@ function CvEditor() {
       </header>
 
       <main className="mx-auto flex max-w-[1600px] flex-col-reverse gap-8 px-5 py-8 lg:flex-row">
-        <section className="min-w-0 flex-1">
+        <section className="min-w-0 flex-1 rounded-3xl bg-preview-bg p-6 shadow-xl lg:p-10">
           <div className="overflow-x-auto pb-4">
             <div className="origin-top-left scale-[0.62] sm:scale-75 lg:scale-90 xl:scale-100">
               <CvDocument cv={cv} editable onChange={setCv} pageRefs={pageRefs} />
