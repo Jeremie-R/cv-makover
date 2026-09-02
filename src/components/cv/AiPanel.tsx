@@ -35,11 +35,15 @@ export function AiPanel({ cv, onChange }: Props) {
   const runEdit = useServerFn(aiEditCv);
   const runImport = useServerFn(aiImportCv);
 
-  const apply = (raw: unknown, fallback: CvData) => {
+  const apply = (raw: unknown, fallback: CvData, clearPhoto = false) => {
     const next = sanitizeCv(raw, fallback);
-    if (!next.photoUrl && next.theme) next.theme.photoSize = 0;
+    if (clearPhoto) {
+      next.photoUrl = "";
+      if (next.theme) next.theme.photoSize = 0;
+    }
     onChange(next);
   };
+
 
   const submitPrompt = async () => {
     const text = prompt.trim();
