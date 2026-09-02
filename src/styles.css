@@ -200,7 +200,10 @@ body {
     background: #ffffff !important;
     margin: 0 !important;
     padding: 0 !important;
-    width: 210mm;
+    width: 210mm !important;
+    min-width: 0 !important;
+    max-width: 210mm !important;
+    overflow: visible !important;
   }
 
   * {
@@ -213,6 +216,7 @@ body {
   }
 
   .print-root {
+    width: 210mm !important;
     display: block !important;
     padding: 0 !important;
     margin: 0 !important;
@@ -232,6 +236,7 @@ body {
   .print-pages {
     display: block !important;
     gap: 0 !important;
+    width: 210mm !important;
   }
 
   [data-cv-page] {
