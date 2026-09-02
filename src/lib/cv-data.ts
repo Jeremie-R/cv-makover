@@ -1,5 +1,13 @@
 import photo from "@/assets/jeremie_citric.png.asset.json";
 
+export type Contact = {
+  id: string;
+  label: string;
+  href: string;
+  icon?: "globe" | "linkedin" | "mail" | "phone" | null;
+  variant: "text" | "link" | "pill";
+};
+
 export type Entry = {
   id: string;
   title: string;
@@ -22,21 +30,61 @@ export type Section =
 export type CvData = {
   name: string;
   title: string;
-  contact: string[];
+  contact: Contact[];
   photoUrl: string;
   sections: Section[];
 };
 
 export const CV_VERSION = 1;
 
+export const newId = () => Math.random().toString(36).slice(2, 10);
+
 export const defaultCv: CvData = {
   name: "Jeremie Roberrini",
   title: "Senior Product & UX Designer",
   contact: [
-    "Flexible relocation · Europe · French citizen",
-    "+33 670 699 971 · jeremie@roberrini.com",
-    "jeremie.roberrini.com · in/jeremieroberrini",
-    "Languages: English · French",
+    {
+      id: newId(),
+      label: "Flexible relocation · Europe · French citizen",
+      href: "",
+      icon: null,
+      variant: "text",
+    },
+    {
+      id: newId(),
+      label: "+33 670 699 971",
+      href: "tel:+33670699971",
+      icon: "phone",
+      variant: "link",
+    },
+    {
+      id: newId(),
+      label: "jeremie@roberrini.com",
+      href: "mailto:jeremie@roberrini.com",
+      icon: "mail",
+      variant: "link",
+    },
+    {
+      id: newId(),
+      label: "jeremie.roberrini.com",
+      href: "https://jeremie.roberrini.com",
+      icon: "globe",
+      variant: "pill",
+    },
+    {
+      id: newId(),
+      label: "in/jeremieroberrini",
+      href: "https://linkedin.com/in/jeremieroberrini",
+      icon: "linkedin",
+      variant: "pill",
+    },
+    {
+      id: newId(),
+      label: "Languages: English · French",
+      href: "",
+      icon: null,
+      variant: "text",
+    },
   ],
   photoUrl: photo.url,
   sections: [
@@ -226,11 +274,9 @@ export const defaultCv: CvData = {
   ],
 };
 
-export const newId = () => Math.random().toString(36).slice(2, 10);
-
 /** All visible + hidden text of the CV, in reading order (used for the PDF text layer). */
 export function cvPlainText(cv: CvData): string {
-  const out: string[] = [cv.name, cv.title, ...cv.contact];
+  const out: string[] = [cv.name, cv.title, ...cv.contact.map((c) => c.label)];
   for (const s of cv.sections) {
     out.push(s.title);
     if (s.kind === "summary") out.push(s.text, s.hidden);
@@ -245,4 +291,24 @@ export function cvPlainText(cv: CvData): string {
     }
   }
   return out.filter(Boolean).join("\n");
+}
+
+function migrateStringContacts(lines: string[]): Contact[] {
+  return lines.map((label) => ({
+    id: newId(),
+    label,
+    href: "",
+    icon: null,
+    variant: "text" as const,
+  }));
+}
+
+/** Upgrade a stored CV that used the older string-array contact format. */
+export function normalizeCv(data: unknown): CvData {
+  if (!data || typeof data !== "object") return defaultCv;
+  const cv = data as Partial<CvData>;
+  if (Array.isArray(cv.contact) && cv.contact.length > 0 && typeof cv.contact[0] === "string") {
+    cv.contact = migrateStringContacts(cv.contact as string[]);
+  }
+  return { ...defaultCv, ...cv, sections: cv.sections ?? defaultCv.sections } as CvData;
 }

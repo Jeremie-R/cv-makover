@@ -12,7 +12,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { defaultCv, newId, type CvData, type Section } from "@/lib/cv-data";
+import {
+  defaultCv,
+  newId,
+  type Contact,
+  type CvData,
+  type Section,
+} from "@/lib/cv-data";
 
 type Props = { cv: CvData; onChange: (next: CvData) => void };
 
@@ -142,33 +148,132 @@ export function ControlPanel({ cv, onChange }: Props) {
               onChange={(e) => edit((d) => void (d.title = e.target.value))}
             />
           </Field>
-          <Field label="Contact lines">
-            <div className="space-y-2">
-              {cv.contact.map((line, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <Input
-                    value={line}
-                    onChange={(e) =>
-                      edit((d) => void (d.contact[i] = e.target.value))
-                    }
-                  />
-                  <IconBtn
-                    label="Remove contact line"
-                    onClick={() =>
-                      edit((d) => void d.contact.splice(i, 1))
-                    }
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </IconBtn>
+          <Field label="Contact items">
+            <div className="space-y-3">
+              {cv.contact.map((c, i) => (
+                <div
+                  key={c.id}
+                  className="rounded-xl border border-border/60 bg-secondary/40 p-3"
+                >
+                  <div className="flex items-start gap-2">
+                    <div className="flex-1 space-y-2">
+                      <Input
+                        value={c.label}
+                        onChange={(e) =>
+                          edit((d) => {
+                            const item = d.contact[i];
+                            if (item) item.label = e.target.value;
+                          })
+                        }
+                        placeholder="Label"
+                        className="h-8 text-sm"
+                      />
+                      <Input
+                        value={c.href}
+                        onChange={(e) =>
+                          edit((d) => {
+                            const item = d.contact[i];
+                            if (item) item.href = e.target.value;
+                          })
+                        }
+                        placeholder="https://… or mailto:…"
+                        className="h-8 text-sm"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                            Style
+                          </Label>
+                          <select
+                            value={c.variant}
+                            onChange={(e) =>
+                              edit((d) => {
+                                const item = d.contact[i];
+                                if (item)
+                                  item.variant = e.target.value as Contact["variant"];
+                              })
+                            }
+                            className="mt-1 h-8 w-full rounded-md border border-input bg-background px-2 text-xs"
+                          >
+                            <option value="text">Plain text</option>
+                            <option value="link">Clickable link</option>
+                            <option value="pill">Pill button</option>
+                          </select>
+                        </div>
+                        <div>
+                          <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                            Icon
+                          </Label>
+                          <select
+                            value={c.icon ?? ""}
+                            onChange={(e) =>
+                              edit((d) => {
+                                const item = d.contact[i];
+                                if (item) {
+                                  const val = e.target.value;
+                                  item.icon = val
+                                    ? (val as Exclude<Contact["icon"], null>)
+                                    : null;
+                                }
+                              })
+                            }
+                            className="mt-1 h-8 w-full rounded-md border border-input bg-background px-2 text-xs"
+                          >
+                            <option value="">None</option>
+                            <option value="globe">Website</option>
+                            <option value="linkedin">LinkedIn</option>
+                            <option value="mail">Email</option>
+                            <option value="phone">Phone</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 flex-col gap-1">
+                      <IconBtn
+                        label="Move up"
+                        onClick={() =>
+                          edit((d) => move(d.contact, i, i - 1))
+                        }
+                      >
+                        <ChevronUp className="h-3.5 w-3.5" />
+                      </IconBtn>
+                      <IconBtn
+                        label="Move down"
+                        onClick={() =>
+                          edit((d) => move(d.contact, i, i + 1))
+                        }
+                      >
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      </IconBtn>
+                      <IconBtn
+                        label="Remove contact item"
+                        onClick={() =>
+                          edit((d) => void d.contact.splice(i, 1))
+                        }
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </IconBtn>
+                    </div>
+                  </div>
                 </div>
               ))}
               <Button
                 variant="ghost"
                 size="sm"
                 className="h-8 px-2 text-xs"
-                onClick={() => edit((d) => d.contact.push(""))}
+                onClick={() =>
+                  edit((d) =>
+                    d.contact.push({
+                      id: newId(),
+                      label: "New contact",
+                      href: "",
+                      icon: null,
+                      variant: "text",
+                    })
+                  )
+                }
               >
-                <Plus className="mr-1 h-3.5 w-3.5" /> Add line
+                <Plus className="mr-1 h-3.5 w-3.5" /> Add contact
               </Button>
             </div>
           </Field>

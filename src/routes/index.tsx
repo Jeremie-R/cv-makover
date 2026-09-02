@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { CvDocument } from "@/components/cv/CvDocument";
 import { ControlPanel } from "@/components/cv/ControlPanel";
-import { defaultCv, type CvData } from "@/lib/cv-data";
+import { defaultCv, normalizeCv, type CvData } from "@/lib/cv-data";
 import { exportCvToPdf } from "@/lib/cv-export";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -46,7 +46,7 @@ function CvEditor() {
       const local = localStorage.getItem(LOCAL_KEY);
       if (local && active) {
         try {
-          setCv(JSON.parse(local) as CvData);
+          setCv(normalizeCv(JSON.parse(local)));
         } catch {
           /* ignore malformed draft */
         }
@@ -60,7 +60,7 @@ function CvEditor() {
         .select("data")
         .eq("user_id", user.id)
         .maybeSingle();
-      if (row?.data && active) setCv(row.data as unknown as CvData);
+      if (row?.data && active) setCv(normalizeCv(row.data));
     })();
     return () => {
       active = false;

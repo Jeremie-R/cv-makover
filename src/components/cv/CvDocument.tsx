@@ -1,6 +1,8 @@
+import * as React from "react";
 import { Editable } from "./Editable";
-import type { CvData, Entry, Section } from "@/lib/cv-data";
+import type { Contact, CvData, Entry, Section } from "@/lib/cv-data";
 import photo from "@/assets/jeremie_citric.png.asset.json";
+import { Globe, Linkedin, Mail, Phone } from "lucide-react";
 
 const PAPER = "#FFFFFF";
 const BEIGE = "#F1F0EC";
@@ -36,8 +38,97 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
   const Hidden = ({ text }: { text: string }) =>
     text ? <span className="cv-hidden-layer">{text}</span> : null;
 
+  const iconMap = {
+    globe: Globe,
+    linkedin: Linkedin,
+    mail: Mail,
+    phone: Phone,
+  };
+
+  const ContactItem = ({
+    contact,
+    index,
+  }: {
+    contact: Contact;
+    index: number;
+  }) => {
+    const setContact = (fn: (c: Contact) => void) =>
+      set((d) => {
+        const c = d.contact[index];
+        if (c) fn(c);
+      });
+    const Icon = contact.icon ? iconMap[contact.icon] : null;
+    const label = (
+      <Editable
+        value={contact.label}
+        editable={editable}
+        onChange={(v) => setContact((c) => void (c.label = v))}
+        as="span"
+        className="outline-none"
+      />
+    );
+    const common: React.CSSProperties = {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 5,
+      fontSize: 10.5,
+      lineHeight: 1.5,
+    };
+    const iconNode = Icon ? (
+      <Icon size={12} strokeWidth={2} />
+    ) : null;
+
+    if (contact.variant === "text" || !contact.href) {
+      return (
+        <span style={{ ...common, color: BODY }}>
+          {iconNode}
+          {label}
+        </span>
+      );
+    }
+
+    const isPill = contact.variant === "pill";
+    const style: React.CSSProperties = isPill
+      ? {
+          ...common,
+          color: INK,
+          background: PAPER,
+          border: `1px solid ${RULE}`,
+          borderRadius: 999,
+          padding: "3px 10px",
+          fontWeight: 500,
+          textDecoration: "none",
+        }
+      : {
+          ...common,
+          color: "#0D6260",
+          textDecoration: "none",
+          borderBottom: `1px solid ${RULE}`,
+        };
+
+    return (
+      <a
+        href={contact.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={style}
+        onClick={(e) => {
+          if (
+            document.activeElement &&
+            e.currentTarget.contains(document.activeElement)
+          ) {
+            e.preventDefault();
+          }
+        }}
+      >
+        {iconNode}
+        {label}
+      </a>
+    );
+  };
+
   const SectionTitle = ({ section }: { section: Section }) => (
-    <div style={{ marginTop: 16, marginBottom: 10 }}>
+    <div style={{ marginTop: 22, marginBottom: 14 }}>
       <Editable
         value={section.title}
         editable={editable}
@@ -51,7 +142,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
           color: INK,
         }}
       />
-      <div style={{ height: 1, background: RULE, marginTop: 6 }} />
+      <div style={{ height: 1, background: RULE, marginTop: 8 }} />
     </div>
   );
 
@@ -65,7 +156,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
       });
 
     return (
-      <div style={{ marginBottom: 10 }}>
+      <div style={{ marginBottom: 14 }}>
         <div
           style={{
             display: "flex",
@@ -108,14 +199,14 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
         {entry.bullets.length > 0 && (
           <ul
             style={{
-              margin: "4px 0 0 16px",
+              margin: "8px 0 0 16px",
               color: BODY,
               listStyle: "disc",
               fontSize: 12.5,
             }}
           >
             {entry.bullets.map((b, i) => (
-              <li key={i} style={{ marginBottom: 2 }}>
+              <li key={i} style={{ marginBottom: 4 }}>
                 <Editable
                   value={b}
                   editable={editable}
@@ -180,8 +271,8 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
           node: (
             <div
               style={{
-                marginBottom: 16,
-                padding: "0 0 0 14px",
+                marginBottom: 20,
+                padding: "0 0 0 16px",
                 borderLeft: `3px solid ${CITRIC}`,
               }}
             >
@@ -247,7 +338,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
             style={{
               display: "grid",
               gridTemplateColumns: "1fr 1fr",
-              gap: "16px 24px",
+              gap: "20px 28px",
               fontSize: 12,
             }}
           >
@@ -256,7 +347,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                 key={r.id}
                 style={{
                   borderLeft: `3px solid ${CITRIC}`,
-                  padding: "0 0 0 12px",
+                  padding: "0 0 0 14px",
                 }}
               >
                 <div
@@ -264,7 +355,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                     fontWeight: 500,
                     color: INK,
                     letterSpacing: "0.04em",
-                    marginBottom: 2,
+                    marginBottom: 3,
                   }}
                 >
                   <Editable
@@ -308,7 +399,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
       {pages.map((page, pageIndex) => (
         <div
           key={pageIndex}
@@ -372,20 +463,15 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                 />
                 <div
                   style={{
-                    marginTop: 12,
-                    fontSize: 11.5,
-                    lineHeight: 1.7,
-                    color: BODY,
+                    marginTop: 14,
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: "8px 14px",
                   }}
                 >
-                  {cv.contact.map((line, i) => (
-                    <Editable
-                      key={i}
-                      value={line}
-                      editable={editable}
-                      onChange={(v) => set((d) => void (d.contact[i] = v))}
-                      className="outline-none"
-                    />
+                  {cv.contact.map((c, i) => (
+                    <ContactItem key={c.id} contact={c} index={i} />
                   ))}
                 </div>
               </div>
