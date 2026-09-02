@@ -12,7 +12,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { defaultCv, newId, type CvData, type Section } from "@/lib/cv-data";
+import {
+  defaultCv,
+  newId,
+  type Contact,
+  type CvData,
+  type Section,
+} from "@/lib/cv-data";
 
 type Props = { cv: CvData; onChange: (next: CvData) => void };
 
