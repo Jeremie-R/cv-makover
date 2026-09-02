@@ -399,7 +399,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
       {pages.map((page, pageIndex) => (
         <div
           key={pageIndex}
