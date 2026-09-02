@@ -5,5 +5,6 @@
 - [x] Expand builder panel to edit name, title, summary, entries metadata, testimonials, etc.
 - [x] Visually separate CV preview with a darker background so it pops
 - [x] Change testimonial accent from top border to a wider left-side citric border
-- [ ] Display skills in two columns, each with a left citric bar
+- [x] Display skills in two columns, each with a left citric bar
+
 
