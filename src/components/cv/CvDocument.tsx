@@ -1,3 +1,4 @@
+import * as React from "react";
 import { Editable } from "./Editable";
 import type { Contact, CvData, Entry, Section } from "@/lib/cv-data";
 import photo from "@/assets/jeremie_citric.png.asset.json";
