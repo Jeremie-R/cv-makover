@@ -246,19 +246,25 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "120px 1fr",
-              rowGap: 4,
-              columnGap: 16,
+              gridTemplateColumns: "1fr 1fr",
+              gap: "16px 24px",
               fontSize: 12,
             }}
           >
             {section.rows.map((r) => (
-              <div key={r.id} style={{ display: "contents" }}>
+              <div
+                key={r.id}
+                style={{
+                  borderLeft: `3px solid ${CITRIC}`,
+                  padding: "0 0 0 12px",
+                }}
+              >
                 <div
                   style={{
                     fontWeight: 500,
                     color: INK,
                     letterSpacing: "0.04em",
+                    marginBottom: 2,
                   }}
                 >
                   <Editable
