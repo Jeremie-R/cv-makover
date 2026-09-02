@@ -1,4 +1,4 @@
-import photo from "@/assets/jeremie_cutout.png.asset.json";
+import photo from "@/assets/jeremie_citric.png.asset.json";
 
 export type Entry = {
   id: string;
