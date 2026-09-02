@@ -271,8 +271,8 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
           node: (
             <div
               style={{
-                marginBottom: 16,
-                padding: "0 0 0 14px",
+                marginBottom: 20,
+                padding: "0 0 0 16px",
                 borderLeft: `3px solid ${CITRIC}`,
               }}
             >
