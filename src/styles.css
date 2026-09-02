@@ -228,12 +228,10 @@ body {
   }
 
   .print-scale {
-    transform: none !important;
-    scale: 1 1 !important;
-    --tw-scale-x: 1 !important;
-    --tw-scale-y: 1 !important;
+    scale: 100% !important;
     zoom: 1 !important;
   }
+
 
   .print-pages {
     display: block !important;
