@@ -103,7 +103,6 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
           ...common,
           color: "#0D6260",
           textDecoration: "none",
-          borderBottom: `1px solid ${RULE}`,
         };
 
     return (
