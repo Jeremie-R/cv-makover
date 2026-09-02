@@ -76,7 +76,7 @@ export function AiPanel({ cv, onChange }: Props) {
       const res = await runImport({
         data: { filename: file.name, mimeType: file.type || "text/plain", dataUrl },
       });
-      apply(JSON.parse((res as { cv: string }).cv), cv);
+      apply(JSON.parse((res as { cv: string }).cv), cv, true);
       toast.success("CV imported — review and refine it below");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not read that CV");
