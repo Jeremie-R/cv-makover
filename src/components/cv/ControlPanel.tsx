@@ -28,81 +28,70 @@ function move<T>(arr: T[], from: number, to: number) {
   arr.splice(to, 0, item!);
 }
 
-export function ControlPanel({ cv, onChange }: Props) {
-  const [openHidden, setOpenHidden] = React.useState<Record<string, boolean>>({});
+const IconBtn = ({
+  onClick,
+  label,
+  children,
+}: {
+  onClick: () => void;
+  label: string;
+  children: React.ReactNode;
+}) => (
+  <button
+    type="button"
+    aria-label={label}
+    title={label}
+    onClick={onClick}
+    className="rounded-full border border-border/70 bg-card p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+  >
+    {children}
+  </button>
+);
 
-  const edit = (fn: (draft: CvData) => void) => {
-    const next: CvData = JSON.parse(JSON.stringify(cv));
-    fn(next);
-    onChange(next);
-  };
-
-  const sectionAt = (draft: CvData, id: string) =>
-    draft.sections.find((s) => s.id === id) as Section;
-
-  const IconBtn = ({
-    onClick,
-    label,
-    children,
-  }: {
-    onClick: () => void;
-    label: string;
-    children: React.ReactNode;
-  }) => (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      className="rounded-full border border-border/70 bg-card p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+const Field = ({
+  id,
+  label,
+  children,
+}: {
+  id?: string;
+  label: string;
+  children: React.ReactNode;
+}) => (
+  <div>
+    <Label
+      htmlFor={id}
+      className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
     >
-      {children}
-    </button>
-  );
-
-  const Field = ({
-    id,
-    label,
-    children,
-  }: {
-    id?: string;
-    label: string;
-    children: React.ReactNode;
-  }) => (
-    <div>
-      <Label
-        htmlFor={id}
-        className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
-      >
-        {label}
-      </Label>
-      <div className="mt-1.5">
-        {id && React.isValidElement(children)
-          ? React.cloneElement(children, { id } as Partial<unknown>)
-          : children}
-      </div>
+      {label}
+    </Label>
+    <div className="mt-1.5">
+      {id && React.isValidElement(children)
+        ? React.cloneElement(children, { id } as Partial<unknown>)
+        : children}
     </div>
-  );
+  </div>
+);
 
-  const HiddenBox = ({
-    id,
-    value,
-    onSave,
-  }: {
-    id: string;
-    value: string;
-    onSave: (v: string) => void;
-  }) => (
+const HiddenBox = ({
+  value,
+  onSave,
+}: {
+  id?: string;
+  value: string;
+  onSave: (v: string) => void;
+}) => {
+  const [open, setOpen] = React.useState(false);
+  return (
     <div className="mt-3">
       <button
         type="button"
-        onClick={() => setOpenHidden((o) => ({ ...o, [id]: !o[id] }))}
+        onClick={() => setOpen((o) => !o)}
         className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-muted-foreground hover:text-foreground"
       >
         <EyeOff className="h-3 w-3" />
         Hidden keywords
       </button>
-      {openHidden[id] ? (
+      {open ? (
         <>
           <Textarea
             value={value}
@@ -117,6 +106,17 @@ export function ControlPanel({ cv, onChange }: Props) {
       ) : null}
     </div>
   );
+};
+
+export function ControlPanel({ cv, onChange }: Props) {
+  const edit = (fn: (draft: CvData) => void) => {
+    const next: CvData = JSON.parse(JSON.stringify(cv));
+    fn(next);
+    onChange(next);
+  };
+
+  const sectionAt = (draft: CvData, id: string) =>
+    draft.sections.find((s) => s.id === id) as Section;
 
   const onPickPhoto = (file: File | undefined) => {
     if (!file) return;
