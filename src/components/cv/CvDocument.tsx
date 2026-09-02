@@ -349,7 +349,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                     fontSize: 15,
                     fontWeight: 300,
                     letterSpacing: "0.02em",
-                    opacity: 0.8,
+                    color: MUTED,
                     marginTop: 2,
                   }}
                 />
