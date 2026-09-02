@@ -136,6 +136,8 @@ export const defaultCv: CvData = {
     },
   ],
   photoUrl: photo.url,
+  theme: DEFAULT_THEME,
+
   sections: [
     {
       id: "summary",
