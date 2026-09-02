@@ -339,9 +339,23 @@ function migrateStringContacts(lines: string[]): Contact[] {
 /** Upgrade a stored CV that used the older string-array contact format. */
 export function normalizeCv(data: unknown): CvData {
   if (!data || typeof data !== "object") return defaultCv;
-  const cv = data as Partial<CvData>;
-  if (Array.isArray(cv.contact) && cv.contact.length > 0 && typeof cv.contact[0] === "string") {
-    cv.contact = migrateStringContacts(cv.contact as string[]);
-  }
+  const cv = { ...(data as Partial<CvData>) };
+  const raw = Array.isArray(cv.contact) ? (cv.contact as unknown[]) : [];
+  const strings = raw.filter((c): c is string => typeof c === "string");
+  const objects = raw.filter(
+    (c): c is Contact => !!c && typeof c === "object" && typeof (c as Contact).label === "string",
+  );
+  const migrated = [
+    ...migrateStringContacts(strings),
+    ...objects.map((c) => ({
+      id: c.id ?? newId(),
+      label: c.label,
+      href: c.href ?? "",
+      icon: c.icon ?? null,
+      variant: c.variant ?? (c.href ? "link" : "text"),
+    })),
+  ];
+  cv.contact = migrated.length > 0 ? migrated : defaultCv.contact;
   return { ...defaultCv, ...cv, sections: cv.sections ?? defaultCv.sections } as CvData;
 }
+
