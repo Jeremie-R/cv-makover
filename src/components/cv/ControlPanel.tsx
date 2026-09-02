@@ -584,41 +584,42 @@ export function ControlPanel({ cv, onChange }: Props) {
                   key={r.id}
                   className="rounded-xl border border-border/60 bg-secondary/40 p-3"
                 >
-                  <div className="flex flex-1 flex-col items-start gap-2">
-                    <Field id={`skill-label-${r.id}`} label="Category">
-                      <Input
-                        value={r.label}
-                        onChange={(e) =>
-                          edit((d) => {
-                            const s = sectionAt(d, section.id);
-                            if (s.kind === "skills") {
-                              const row = s.rows.find((x) => x.id === r.id);
-                              if (row) row.label = e.target.value;
-                            }
-                          })
-                        }
-                        placeholder="Category"
-                        className="h-8 text-sm"
-                      />
-                    </Field>
-                    <Field id={`skill-list-${r.id}`} label="Skills">
-                      <Textarea
-                        value={r.list}
-                        onChange={(e) =>
-                          edit((d) => {
-                            const s = sectionAt(d, section.id);
-                            if (s.kind === "skills") {
-                              const row = s.rows.find((x) => x.id === r.id);
-                              if (row) row.list = e.target.value;
-                            }
-                          })
-                        }
-                        placeholder="Skill, Skill, Skill"
-                        rows={2}
-                        className="text-xs"
-                      />
-                    </Field>
-                  </div>
+                  <div className="flex items-start gap-2">
+                    <div className="flex flex-1 flex-col gap-2">
+                      <Field id={`skill-label-${r.id}`} label="Category">
+                        <Input
+                          value={r.label}
+                          onChange={(e) =>
+                            edit((d) => {
+                              const s = sectionAt(d, section.id);
+                              if (s.kind === "skills") {
+                                const row = s.rows.find((x) => x.id === r.id);
+                                if (row) row.label = e.target.value;
+                              }
+                            })
+                          }
+                          placeholder="Category"
+                          className="h-8 text-sm"
+                        />
+                      </Field>
+                      <Field id={`skill-list-${r.id}`} label="Skills">
+                        <Textarea
+                          value={r.list}
+                          onChange={(e) =>
+                            edit((d) => {
+                              const s = sectionAt(d, section.id);
+                              if (s.kind === "skills") {
+                                const row = s.rows.find((x) => x.id === r.id);
+                                if (row) row.list = e.target.value;
+                              }
+                            })
+                          }
+                          placeholder="Skill, Skill, Skill"
+                          rows={2}
+                          className="text-xs"
+                        />
+                      </Field>
+                    </div>
                     <div className="flex shrink-0 flex-col gap-1">
                       <IconBtn
                         label="Move up"
