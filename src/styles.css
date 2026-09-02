@@ -148,3 +148,40 @@
     color: var(--color-foreground);
   }
 }
+
+/* ---- CV / portfolio palette (from jeremie.roberrini.com) ---- */
+:root {
+  --beige: oklch(95.56% 0.0055 91.44);
+  --citric: oklch(91.52% 0.2124 118.79);
+  --sage: oklch(67.72% 0.0621 165.6);
+  --ink: oklch(27.5% 0.045 158);
+  --paper: oklch(95.56% 0.0055 91.44);
+  --background: oklch(95.56% 0.0055 91.44);
+  --foreground: oklch(27.5% 0.045 158);
+  --card: oklch(98.5% 0.003 91.44);
+  --card-foreground: oklch(27.5% 0.045 158);
+  --primary: oklch(27.5% 0.045 158);
+  --primary-foreground: oklch(95.56% 0.0055 91.44);
+  --secondary: oklch(91.5% 0.008 91.44);
+  --secondary-foreground: oklch(27.5% 0.045 158);
+  --muted: oklch(92.5% 0.006 91.44);
+  --muted-foreground: oklch(50% 0.02 158);
+  --accent: oklch(91.52% 0.2124 118.79);
+  --accent-foreground: oklch(27.5% 0.045 158);
+  --border: oklch(88% 0.008 91.44);
+  --input: oklch(88% 0.008 91.44);
+  --ring: oklch(67.72% 0.0621 165.6);
+  --radius: 1rem;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/* Text hidden in the exported document (ATS keyword layer) */
+.cv-hidden-layer {
+  font-size: 1px;
+  line-height: 0;
+  color: var(--paper);
+  display: inline-block;
+}
