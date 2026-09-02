@@ -9,7 +9,7 @@ import { ControlPanel } from "@/components/cv/ControlPanel";
 import { AiPanel } from "@/components/cv/AiPanel";
 
 import { defaultCv, normalizeCv, type CvData } from "@/lib/cv-data";
-import { exportCvToPdf } from "@/lib/cv-export";
+import { printCv } from "@/lib/cv-export";
 import { supabase } from "@/integrations/supabase/client";
 
 const LOCAL_KEY = "cv-editor-draft";
@@ -95,19 +95,19 @@ function CvEditor() {
   const download = useCallback(async () => {
     setExporting(true);
     try {
-      await exportCvToPdf(pageRefs.current, cv);
-      toast.success("PDF downloaded");
+      await printCv();
+      toast.info('Choose "Save as PDF" in the print dialog');
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Export failed");
     } finally {
       setExporting(false);
     }
-  }, [cv]);
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
       <Toaster />
-      <header className="sticky top-0 z-20 border-b border-border/70 bg-background/85 backdrop-blur">
+      <header className="print-hide sticky top-0 z-20 border-b border-border/70 bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-5 py-3">
           <div>
             <h1 className="text-sm font-medium uppercase tracking-[0.18em] text-foreground">
@@ -167,15 +167,15 @@ function CvEditor() {
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-[1600px] flex-col-reverse gap-8 px-5 py-8 lg:flex-row">
-        <section className="min-w-0 flex-1 rounded-3xl bg-preview-bg p-6 shadow-xl lg:p-10">
-          <div className="overflow-x-auto pb-4">
-            <div className="origin-top-left scale-[0.62] sm:scale-75 lg:scale-90 xl:scale-100">
+      <main className="print-root mx-auto flex max-w-[1600px] flex-col-reverse gap-8 px-5 py-8 lg:flex-row">
+        <section className="print-root min-w-0 flex-1 rounded-3xl bg-preview-bg p-6 shadow-xl lg:p-10">
+          <div className="print-root overflow-x-auto pb-4">
+            <div className="print-scale origin-top-left scale-[0.62] sm:scale-75 lg:scale-90 xl:scale-100">
               <CvDocument cv={cv} editable onChange={setCv} pageRefs={pageRefs} />
             </div>
           </div>
         </section>
-        <aside className="w-full shrink-0 space-y-4 lg:w-[380px]">
+        <aside className="print-hide w-full shrink-0 space-y-4 lg:w-[380px]">
           <AiPanel cv={cv} onChange={setCv} />
           <p className="text-xs text-muted-foreground">
             Click any text on the page to edit it. Use the controls below to add,
