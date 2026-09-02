@@ -23,7 +23,7 @@ function move<T>(arr: T[], from: number, to: number) {
 }
 
 export function ControlPanel({ cv, onChange }: Props) {
-  const [openHidden, setOpenHidden] = useState<Record<string, boolean>>({});
+  const [openHidden, setOpenHidden] = React.useState<Record<string, boolean>>({});
 
   const edit = (fn: (draft: CvData) => void) => {
     const next: CvData = JSON.parse(JSON.stringify(cv));
