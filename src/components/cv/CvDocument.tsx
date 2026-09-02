@@ -1,6 +1,6 @@
 import { Editable } from "./Editable";
 import type { CvData, Entry, Section } from "@/lib/cv-data";
-import cutout from "@/assets/jeremie_citric.png.asset.json";
+import photo from "@/assets/jeremie_citric.png.asset.json";
 
 const PAPER = "#FFFFFF";
 const BEIGE = "#F1F0EC";
@@ -377,7 +377,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                 </div>
               </div>
               <img
-                src={cv.photoUrl}
+                src={/jeremie_(photo|cutout)/.test(cv.photoUrl) ? photo.url : cv.photoUrl}
                 alt={cv.name}
                 crossOrigin="anonymous"
                 style={{
