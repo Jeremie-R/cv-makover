@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { CvDocument } from "@/components/cv/CvDocument";
 import { ControlPanel } from "@/components/cv/ControlPanel";
+import { AiPanel } from "@/components/cv/AiPanel";
+
 import { defaultCv, normalizeCv, type CvData } from "@/lib/cv-data";
 import { exportCvToPdf } from "@/lib/cv-export";
 import { supabase } from "@/integrations/supabase/client";
@@ -173,13 +175,15 @@ function CvEditor() {
             </div>
           </div>
         </section>
-        <aside className="w-full shrink-0 lg:w-[380px]">
-          <p className="mb-3 text-xs text-muted-foreground">
+        <aside className="w-full shrink-0 space-y-4 lg:w-[380px]">
+          <AiPanel cv={cv} onChange={setCv} />
+          <p className="text-xs text-muted-foreground">
             Click any text on the page to edit it. Use the controls below to add,
             remove, reorder, and manage hidden keywords.
           </p>
           <ControlPanel cv={cv} onChange={setCv} />
         </aside>
+
       </main>
     </div>
   );

@@ -97,7 +97,7 @@ Keep colour contrast readable in print: dark text on light paper.`,
         },
       ],
     });
-    return { cv: parseJson(content) };
+    return { cv: JSON.stringify(parseJson(content)) };
   });
 
 /** Read an uploaded CV (PDF, image, or text) and turn it into CV JSON. */
@@ -148,5 +148,5 @@ Leave "photoUrl" as an empty string. Set every "hidden" field to an empty string
         },
       ],
     });
-    return { cv: parseJson(content) };
+    return { cv: JSON.stringify(parseJson(content)) };
   });

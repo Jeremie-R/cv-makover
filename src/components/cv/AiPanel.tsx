@@ -35,11 +35,15 @@ export function AiPanel({ cv, onChange }: Props) {
   const runEdit = useServerFn(aiEditCv);
   const runImport = useServerFn(aiImportCv);
 
-  const apply = (raw: unknown, fallback: CvData) => {
+  const apply = (raw: unknown, fallback: CvData, clearPhoto = false) => {
     const next = sanitizeCv(raw, fallback);
-    if (!next.photoUrl && next.theme) next.theme.photoSize = 0;
+    if (clearPhoto) {
+      next.photoUrl = "";
+      if (next.theme) next.theme.photoSize = 0;
+    }
     onChange(next);
   };
+
 
   const submitPrompt = async () => {
     const text = prompt.trim();
@@ -50,7 +54,7 @@ export function AiPanel({ cv, onChange }: Props) {
     setBusy("edit");
     try {
       const res = await runEdit({ data: { prompt: text, cv } });
-      apply(res.cv, cv);
+      apply(JSON.parse((res as { cv: string }).cv), cv);
       setPrompt("");
       toast.success("CV updated");
     } catch (e) {
@@ -72,7 +76,7 @@ export function AiPanel({ cv, onChange }: Props) {
       const res = await runImport({
         data: { filename: file.name, mimeType: file.type || "text/plain", dataUrl },
       });
-      apply(res.cv, cv);
+      apply(JSON.parse((res as { cv: string }).cv), cv, true);
       toast.success("CV imported — review and refine it below");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not read that CV");

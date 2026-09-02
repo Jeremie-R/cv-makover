@@ -130,7 +130,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
   };
 
   const SectionTitle = ({ section }: { section: Section }) => (
-    <div style={{ marginTop: 28, marginBottom: 18 }}>
+    <div style={{ marginTop: theme.sectionGap, marginBottom: 18 }}>
       <Editable
         value={section.title}
         editable={editable}
@@ -140,7 +140,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
           fontSize: 10.5,
           fontWeight: 500,
           letterSpacing: "0.14em",
-          textTransform: "uppercase",
+          textTransform: theme.uppercaseTitles ? "uppercase" : "none",
           color: INK,
         }}
       />
@@ -204,7 +204,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
               margin: "8px 0 0 16px",
               color: BODY,
               listStyle: "disc",
-              fontSize: 12.5,
+              fontSize: theme.baseFontSize,
             }}
           >
             {entry.bullets.map((b, i) => (
@@ -238,7 +238,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
       push({
         key: section.id,
         node: (
-          <p style={{ fontSize: 12.5, color: BODY }}>
+          <p style={{ fontSize: theme.baseFontSize, color: BODY }}>
             <Editable
               value={section.text}
               editable={editable}
@@ -414,7 +414,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
             minHeight: "297mm",
             background: PAPER,
             color: BODY,
-            fontFamily: '"Jost", "Helvetica Neue", Helvetica, Arial, sans-serif',
+            fontFamily: theme.fontFamily,
             fontSize: 13,
             lineHeight: 1.5,
             boxShadow: "0 18px 50px -24px rgba(18,47,38,0.35)",
@@ -441,7 +441,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                   onChange={(v) => set((d) => void (d.name = v))}
                   className="outline-none"
                   style={{
-                    fontSize: 34,
+                    fontSize: theme.nameSize,
                     fontWeight: 300,
                     letterSpacing: "-0.01em",
                     lineHeight: 1.05,
@@ -453,7 +453,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                   onChange={(v) => set((d) => void (d.title = v))}
                   className="outline-none"
                   style={{
-                    fontSize: 15,
+                    fontSize: theme.titleSize,
                     fontWeight: 300,
                     letterSpacing: "0.02em",
                     color: MUTED,
@@ -477,18 +477,20 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                   ))}
                 </div>
               </div>
+              {theme.photoSize > 0 && cv.photoUrl ? (
               <img
                 src={/jeremie_(photo|cutout)/.test(cv.photoUrl) ? photo.url : cv.photoUrl}
                 alt={cv.name}
                 crossOrigin="anonymous"
                 style={{
-                  width: 132,
-                  height: 132,
-                  borderRadius: "50%",
+                  width: theme.photoSize,
+                  height: theme.photoSize,
+                  borderRadius: `${theme.photoRadius}%`,
                   objectFit: "cover",
                   flexShrink: 0,
                 }}
               />
+              ) : null}
             </div>
           ) : null}
           <div style={{ padding: pageIndex === 0 ? "6mm 20mm 18mm" : "26mm 20mm 18mm" }}>
