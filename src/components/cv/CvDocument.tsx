@@ -489,7 +489,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
               />
             </div>
           ) : null}
-          <div style={{ padding: pageIndex === 0 ? "0 20mm 18mm" : "22mm 20mm 18mm" }}>
+          <div style={{ padding: pageIndex === 0 ? "6mm 20mm 18mm" : "26mm 20mm 18mm" }}>
             {page.map((b) => (
               <div key={b.key}>{b.node}</div>
             ))}
