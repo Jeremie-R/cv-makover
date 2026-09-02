@@ -513,7 +513,7 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
     nameSize: Math.min(52, Math.max(20, num(t["nameSize"], base.nameSize))),
     titleSize: Math.min(24, Math.max(10, num(t["titleSize"], base.titleSize))),
     sectionGap: Math.min(56, Math.max(10, num(t["sectionGap"], base.sectionGap))),
-    photoSize: Math.min(220, Math.max(0, num(t["photoSize"], base.photoSize))),
+    photoSize: Math.min(220, Math.max(48, num(t["photoSize"], base.photoSize) || base.photoSize)),
     photoRadius: Math.min(50, Math.max(0, num(t["photoRadius"], base.photoRadius))),
     uppercaseTitles: typeof t["uppercaseTitles"] === "boolean" ? t["uppercaseTitles"] : base.uppercaseTitles,
   };
