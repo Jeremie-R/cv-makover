@@ -338,7 +338,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
             style={{
               display: "grid",
               gridTemplateColumns: "1fr 1fr",
-              gap: "16px 24px",
+              gap: "20px 28px",
               fontSize: 12,
             }}
           >
@@ -347,7 +347,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                 key={r.id}
                 style={{
                   borderLeft: `3px solid ${CITRIC}`,
-                  padding: "0 0 0 12px",
+                  padding: "0 0 0 14px",
                 }}
               >
                 <div
