@@ -1,12 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties, type Ref } from "react";
 
 type Props = {
   value: string;
   onChange: (next: string) => void;
   className?: string;
+  style?: CSSProperties;
   editable?: boolean;
-  as?: "div" | "span" | "p" | "h1";
-  placeholder?: string;
+  as?: "div" | "span" | "p";
 };
 
 /**
@@ -17,9 +17,9 @@ export function Editable({
   value,
   onChange,
   className,
+  style,
   editable = true,
   as = "div",
-  placeholder,
 }: Props) {
   const ref = useRef<HTMLElement | null>(null);
 
@@ -34,13 +34,12 @@ export function Editable({
 
   return (
     <Tag
-      ref={ref as React.Ref<HTMLDivElement>}
+      ref={ref as Ref<HTMLDivElement>}
       className={className}
+      style={style}
       contentEditable={editable}
       suppressContentEditableWarning
       spellCheck={false}
-      data-placeholder={placeholder}
-      onBlur={(e) => onChange(e.currentTarget.textContent ?? "")}
       onKeyDown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
