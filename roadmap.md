@@ -6,5 +6,8 @@
 - [x] Visually separate CV preview with a darker background so it pops
 - [x] Change testimonial accent from top border to a wider left-side citric border
 - [x] Display skills in two columns, each with a left citric bar
+- [ ] Redesign CV header: portfolio/LinkedIn as pill buttons with icon+link; email/phone as clickable links; editable contact items in builder
+- [ ] Increase CV spacing to make it more breathable while staying on 2 pages
+
 
 
