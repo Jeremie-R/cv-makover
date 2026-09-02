@@ -413,6 +413,8 @@ export function normalizeCv(data: unknown): CvData {
     })),
   ];
   cv.contact = migrated.length > 0 ? migrated : defaultCv.contact;
+  cv.theme = { ...DEFAULT_THEME, ...(cv.theme ?? {}) };
   return { ...defaultCv, ...cv, sections: cv.sections ?? defaultCv.sections } as CvData;
+
 }
 
