@@ -142,7 +142,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
           color: INK,
         }}
       />
-      <div style={{ height: 1, background: RULE, marginTop: 6 }} />
+      <div style={{ height: 1, background: RULE, marginTop: 8 }} />
     </div>
   );
 
