@@ -1,8 +1,16 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, EyeOff, Plus, Trash2, Scissors } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronUp,
+  EyeOff,
+  ImagePlus,
+  Plus,
+  Trash2,
+  Scissors,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { newId, type CvData, type Section } from "@/lib/cv-data";
+import { defaultCv, newId, type CvData, type Section } from "@/lib/cv-data";
 
 type Props = { cv: CvData; onChange: (next: CvData) => void };
 
@@ -78,8 +86,54 @@ export function ControlPanel({ cv, onChange }: Props) {
     </div>
   );
 
+  const onPickPhoto = (file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const url = String(reader.result);
+      edit((d) => void (d.photoUrl = url));
+    };
+    reader.readAsDataURL(file);
+  };
+
   return (
     <div className="space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h2 className="text-xs font-medium uppercase tracking-[0.14em] text-foreground">
+          Photo
+        </h2>
+        <div className="mt-3 flex items-center gap-3">
+          <img
+            src={cv.photoUrl}
+            alt="Current CV photo"
+            className="h-14 w-14 shrink-0 rounded-full object-cover"
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="secondary" size="sm">
+              <label className="cursor-pointer">
+                <ImagePlus className="mr-1.5 h-3.5 w-3.5" />
+                Upload photo
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => onPickPhoto(e.target.files?.[0])}
+                />
+              </label>
+            </Button>
+            {cv.photoUrl !== defaultCv.photoUrl ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => edit((d) => void (d.photoUrl = defaultCv.photoUrl))}
+              >
+                Reset
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
       {cv.sections.map((section, si) => (
         <div key={section.id} className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center justify-between gap-2">
