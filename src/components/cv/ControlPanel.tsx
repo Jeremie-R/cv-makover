@@ -1,4 +1,4 @@
-import { useState } from "react";
+import * as React from "react";
 import {
   ChevronDown,
   ChevronUp,
@@ -9,6 +9,8 @@ import {
   Scissors,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { defaultCv, newId, type CvData, type Section } from "@/lib/cv-data";
 
@@ -21,7 +23,7 @@ function move<T>(arr: T[], from: number, to: number) {
 }
 
 export function ControlPanel({ cv, onChange }: Props) {
-  const [openHidden, setOpenHidden] = useState<Record<string, boolean>>({});
+  const [openHidden, setOpenHidden] = React.useState<Record<string, boolean>>({});
 
   const edit = (fn: (draft: CvData) => void) => {
     const next: CvData = JSON.parse(JSON.stringify(cv));
@@ -52,6 +54,30 @@ export function ControlPanel({ cv, onChange }: Props) {
     </button>
   );
 
+  const Field = ({
+    id,
+    label,
+    children,
+  }: {
+    id?: string;
+    label: string;
+    children: React.ReactNode;
+  }) => (
+    <div>
+      <Label
+        htmlFor={id}
+        className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
+      >
+        {label}
+      </Label>
+      <div className="mt-1.5">
+        {id && React.isValidElement(children)
+          ? React.cloneElement(children, { id } as Partial<unknown>)
+          : children}
+      </div>
+    </div>
+  );
+
   const HiddenBox = ({
     id,
     value,
@@ -61,7 +87,7 @@ export function ControlPanel({ cv, onChange }: Props) {
     value: string;
     onSave: (v: string) => void;
   }) => (
-    <div className="mt-2">
+    <div className="mt-3">
       <button
         type="button"
         onClick={() => setOpenHidden((o) => ({ ...o, [id]: !o[id] }))}
@@ -98,6 +124,58 @@ export function ControlPanel({ cv, onChange }: Props) {
 
   return (
     <div className="space-y-4">
+      {/* ---------- Header ---------- */}
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h2 className="text-xs font-medium uppercase tracking-[0.14em] text-foreground">
+          Header
+        </h2>
+        <div className="mt-3 space-y-3">
+          <Field id="cv-name" label="Name">
+            <Input
+              value={cv.name}
+              onChange={(e) => edit((d) => void (d.name = e.target.value))}
+            />
+          </Field>
+          <Field id="cv-title" label="Job title">
+            <Input
+              value={cv.title}
+              onChange={(e) => edit((d) => void (d.title = e.target.value))}
+            />
+          </Field>
+          <Field label="Contact lines">
+            <div className="space-y-2">
+              {cv.contact.map((line, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <Input
+                    value={line}
+                    onChange={(e) =>
+                      edit((d) => void (d.contact[i] = e.target.value))
+                    }
+                  />
+                  <IconBtn
+                    label="Remove contact line"
+                    onClick={() =>
+                      edit((d) => void d.contact.splice(i, 1))
+                    }
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </IconBtn>
+                </div>
+              ))}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 px-2 text-xs"
+                onClick={() => edit((d) => d.contact.push(""))}
+              >
+                <Plus className="mr-1 h-3.5 w-3.5" /> Add line
+              </Button>
+            </div>
+          </Field>
+        </div>
+      </div>
+
+      {/* ---------- Photo ---------- */}
       <div className="rounded-2xl border border-border bg-card p-4">
         <h2 className="text-xs font-medium uppercase tracking-[0.14em] text-foreground">
           Photo
@@ -134,13 +212,21 @@ export function ControlPanel({ cv, onChange }: Props) {
         </div>
       </div>
 
+      {/* ---------- Sections ---------- */}
       {cv.sections.map((section, si) => (
         <div key={section.id} className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-xs font-medium uppercase tracking-[0.14em] text-foreground">
-              {section.title}
-            </h2>
-            <div className="flex gap-1">
+            <Input
+              value={section.title}
+              onChange={(e) =>
+                edit((d) => {
+                  const s = sectionAt(d, section.id);
+                  s.title = e.target.value;
+                })
+              }
+              className="h-8 text-xs font-medium uppercase tracking-[0.12em]"
+            />
+            <div className="flex shrink-0 gap-1">
               <IconBtn
                 label="Move section up"
                 onClick={() => edit((d) => move(d.sections, si, si - 1))}
@@ -157,33 +243,79 @@ export function ControlPanel({ cv, onChange }: Props) {
           </div>
 
           {section.kind === "summary" ? (
-            <HiddenBox
-              id={section.id}
-              value={section.hidden}
-              onSave={(v) =>
-                edit((d) => {
-                  const s = sectionAt(d, section.id);
-                  if (s.kind === "summary") s.hidden = v;
-                })
-              }
-            />
+            <div className="mt-3 space-y-3">
+              <Field id={`summary-${section.id}`} label="Summary text">
+                <Textarea
+                  value={section.text}
+                  onChange={(e) =>
+                    edit((d) => {
+                      const s = sectionAt(d, section.id);
+                      if (s.kind === "summary") s.text = e.target.value;
+                    })
+                  }
+                  rows={5}
+                  className="text-sm"
+                />
+              </Field>
+              <HiddenBox
+                id={section.id}
+                value={section.hidden}
+                onSave={(v) =>
+                  edit((d) => {
+                    const s = sectionAt(d, section.id);
+                    if (s.kind === "summary") s.hidden = v;
+                  })
+                }
+              />
+            </div>
           ) : null}
 
           {section.kind === "entries" ? (
             <div className="mt-3 space-y-3">
               {section.entries.map((entry, ei) => (
-                <div key={entry.id} className="rounded-xl bg-secondary/60 p-3">
+                <div
+                  key={entry.id}
+                  className="rounded-xl border border-border/60 bg-secondary/40 p-3"
+                >
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-medium leading-snug text-foreground">
-                      {entry.title}
-                      {entry.org ? (
-                        <span className="font-normal text-muted-foreground">
-                          {" "}
-                          — {entry.org}
-                        </span>
-                      ) : null}
-                    </p>
-                    <div className="flex shrink-0 gap-1">
+                    <div className="flex-1 space-y-2">
+                      <div className="grid grid-cols-2 gap-2">
+                        <Input
+                          value={entry.title}
+                          onChange={(e) =>
+                            edit((d) => {
+                              const s = sectionAt(d, section.id);
+                              if (s.kind === "entries") s.entries[ei]!.title = e.target.value;
+                            })
+                          }
+                          placeholder="Role title"
+                          className="h-8 text-sm"
+                        />
+                        <Input
+                          value={entry.org}
+                          onChange={(e) =>
+                            edit((d) => {
+                              const s = sectionAt(d, section.id);
+                              if (s.kind === "entries") s.entries[ei]!.org = e.target.value;
+                            })
+                          }
+                          placeholder="Organisation"
+                          className="h-8 text-sm"
+                        />
+                      </div>
+                      <Input
+                        value={entry.meta}
+                        onChange={(e) =>
+                          edit((d) => {
+                            const s = sectionAt(d, section.id);
+                            if (s.kind === "entries") s.entries[ei]!.meta = e.target.value;
+                          })
+                        }
+                        placeholder="Location • Start – End"
+                        className="h-8 text-sm"
+                      />
+                    </div>
+                    <div className="flex shrink-0 flex-col gap-1">
                       <IconBtn
                         label="Move up"
                         onClick={() =>
@@ -236,12 +368,22 @@ export function ControlPanel({ cv, onChange }: Props) {
                     </div>
                   </div>
 
-                  <ul className="mt-2 space-y-1">
+                  <div className="mt-3 space-y-2">
                     {entry.bullets.map((b, bi) => (
-                      <li key={bi} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-sage" />
-                        <span className="flex-1 text-xs text-muted-foreground">{b}</span>
-                        <span className="flex shrink-0 gap-1">
+                      <div key={bi} className="flex items-start gap-2">
+                        <Textarea
+                          value={b}
+                          onChange={(e) =>
+                            edit((d) => {
+                              const s = sectionAt(d, section.id);
+                              if (s.kind === "entries")
+                                s.entries[ei]!.bullets[bi] = e.target.value;
+                            })
+                          }
+                          rows={2}
+                          className="flex-1 text-xs"
+                        />
+                        <div className="flex flex-col gap-1">
                           <IconBtn
                             label="Move bullet up"
                             onClick={() =>
@@ -278,10 +420,10 @@ export function ControlPanel({ cv, onChange }: Props) {
                           >
                             <Trash2 className="h-3 w-3" />
                           </IconBtn>
-                        </span>
-                      </li>
+                        </div>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
 
                   <Button
                     variant="ghost"
@@ -335,48 +477,84 @@ export function ControlPanel({ cv, onChange }: Props) {
           ) : null}
 
           {section.kind === "testimonials" ? (
-            <div className="mt-3 space-y-2">
+            <div className="mt-3 space-y-3">
               {section.items.map((t, ti) => (
                 <div
                   key={t.id}
-                  className="flex items-start gap-2 rounded-xl bg-secondary/60 p-3"
+                  className="rounded-xl border border-border/60 bg-secondary/40 p-3"
                 >
-                  <p className="flex-1 text-xs text-muted-foreground">{t.author}</p>
-                  <span className="flex shrink-0 gap-1">
-                    <IconBtn
-                      label="Move up"
-                      onClick={() =>
-                        edit((d) => {
-                          const s = sectionAt(d, section.id);
-                          if (s.kind === "testimonials") move(s.items, ti, ti - 1);
-                        })
-                      }
-                    >
-                      <ChevronUp className="h-3 w-3" />
-                    </IconBtn>
-                    <IconBtn
-                      label="Move down"
-                      onClick={() =>
-                        edit((d) => {
-                          const s = sectionAt(d, section.id);
-                          if (s.kind === "testimonials") move(s.items, ti, ti + 1);
-                        })
-                      }
-                    >
-                      <ChevronDown className="h-3 w-3" />
-                    </IconBtn>
-                    <IconBtn
-                      label="Delete testimonial"
-                      onClick={() =>
-                        edit((d) => {
-                          const s = sectionAt(d, section.id);
-                          if (s.kind === "testimonials") s.items.splice(ti, 1);
-                        })
-                      }
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </IconBtn>
-                  </span>
+                  <div className="flex items-start gap-2">
+                    <div className="flex flex-1 flex-col gap-2">
+                      <Field id={`quote-${t.id}`} label="Quote">
+                        <Textarea
+                          value={t.quote}
+                          onChange={(e) =>
+                            edit((d) => {
+                              const s = sectionAt(d, section.id);
+                              if (s.kind === "testimonials") {
+                                const it = s.items.find((x) => x.id === t.id);
+                                if (it) it.quote = e.target.value;
+                              }
+                            })
+                          }
+                          rows={4}
+                          className="text-xs"
+                          placeholder="What they said about working with you."
+                        />
+                      </Field>
+                      <Field id={`author-${t.id}`} label="Author">
+                        <Input
+                          value={t.author}
+                          onChange={(e) =>
+                            edit((d) => {
+                              const s = sectionAt(d, section.id);
+                              if (s.kind === "testimonials") {
+                                const it = s.items.find((x) => x.id === t.id);
+                                if (it) it.author = e.target.value;
+                              }
+                            })
+                          }
+                          placeholder="Name — Role, Company"
+                          className="h-8 text-xs"
+                        />
+                      </Field>
+                    </div>
+                    <div className="flex shrink-0 flex-col gap-1">
+                      <IconBtn
+                        label="Move up"
+                        onClick={() =>
+                          edit((d) => {
+                            const s = sectionAt(d, section.id);
+                            if (s.kind === "testimonials") move(s.items, ti, ti - 1);
+                          })
+                        }
+                      >
+                        <ChevronUp className="h-3 w-3" />
+                      </IconBtn>
+                      <IconBtn
+                        label="Move down"
+                        onClick={() =>
+                          edit((d) => {
+                            const s = sectionAt(d, section.id);
+                            if (s.kind === "testimonials") move(s.items, ti, ti + 1);
+                          })
+                        }
+                      >
+                        <ChevronDown className="h-3 w-3" />
+                      </IconBtn>
+                      <IconBtn
+                        label="Delete testimonial"
+                        onClick={() =>
+                          edit((d) => {
+                            const s = sectionAt(d, section.id);
+                            if (s.kind === "testimonials") s.items.splice(ti, 1);
+                          })
+                        }
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </IconBtn>
+                    </div>
+                  </div>
                 </div>
               ))}
               <Button
@@ -400,48 +578,84 @@ export function ControlPanel({ cv, onChange }: Props) {
           ) : null}
 
           {section.kind === "skills" ? (
-            <div className="mt-3 space-y-2">
+            <div className="mt-3 space-y-3">
               {section.rows.map((r, ri) => (
                 <div
                   key={r.id}
-                  className="flex items-start gap-2 rounded-xl bg-secondary/60 p-3"
+                  className="rounded-xl border border-border/60 bg-secondary/40 p-3"
                 >
-                  <p className="flex-1 text-xs text-muted-foreground">{r.label}</p>
-                  <span className="flex shrink-0 gap-1">
-                    <IconBtn
-                      label="Move up"
-                      onClick={() =>
-                        edit((d) => {
-                          const s = sectionAt(d, section.id);
-                          if (s.kind === "skills") move(s.rows, ri, ri - 1);
-                        })
-                      }
-                    >
-                      <ChevronUp className="h-3 w-3" />
-                    </IconBtn>
-                    <IconBtn
-                      label="Move down"
-                      onClick={() =>
-                        edit((d) => {
-                          const s = sectionAt(d, section.id);
-                          if (s.kind === "skills") move(s.rows, ri, ri + 1);
-                        })
-                      }
-                    >
-                      <ChevronDown className="h-3 w-3" />
-                    </IconBtn>
-                    <IconBtn
-                      label="Delete skill row"
-                      onClick={() =>
-                        edit((d) => {
-                          const s = sectionAt(d, section.id);
-                          if (s.kind === "skills") s.rows.splice(ri, 1);
-                        })
-                      }
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </IconBtn>
-                  </span>
+                  <div className="flex items-start gap-2">
+                    <div className="flex flex-1 flex-col gap-2">
+                      <Field id={`skill-label-${r.id}`} label="Category">
+                        <Input
+                          value={r.label}
+                          onChange={(e) =>
+                            edit((d) => {
+                              const s = sectionAt(d, section.id);
+                              if (s.kind === "skills") {
+                                const row = s.rows.find((x) => x.id === r.id);
+                                if (row) row.label = e.target.value;
+                              }
+                            })
+                          }
+                          placeholder="Category"
+                          className="h-8 text-sm"
+                        />
+                      </Field>
+                      <Field id={`skill-list-${r.id}`} label="Skills">
+                        <Textarea
+                          value={r.list}
+                          onChange={(e) =>
+                            edit((d) => {
+                              const s = sectionAt(d, section.id);
+                              if (s.kind === "skills") {
+                                const row = s.rows.find((x) => x.id === r.id);
+                                if (row) row.list = e.target.value;
+                              }
+                            })
+                          }
+                          placeholder="Skill, Skill, Skill"
+                          rows={2}
+                          className="text-xs"
+                        />
+                      </Field>
+                    </div>
+                    <div className="flex shrink-0 flex-col gap-1">
+                      <IconBtn
+                        label="Move up"
+                        onClick={() =>
+                          edit((d) => {
+                            const s = sectionAt(d, section.id);
+                            if (s.kind === "skills") move(s.rows, ri, ri - 1);
+                          })
+                        }
+                      >
+                        <ChevronUp className="h-3 w-3" />
+                      </IconBtn>
+                      <IconBtn
+                        label="Move down"
+                        onClick={() =>
+                          edit((d) => {
+                            const s = sectionAt(d, section.id);
+                            if (s.kind === "skills") move(s.rows, ri, ri + 1);
+                          })
+                        }
+                      >
+                        <ChevronDown className="h-3 w-3" />
+                      </IconBtn>
+                      <IconBtn
+                        label="Delete skill row"
+                        onClick={() =>
+                          edit((d) => {
+                            const s = sectionAt(d, section.id);
+                            if (s.kind === "skills") s.rows.splice(ri, 1);
+                          })
+                        }
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </IconBtn>
+                    </div>
+                  </div>
                 </div>
               ))}
               <Button
