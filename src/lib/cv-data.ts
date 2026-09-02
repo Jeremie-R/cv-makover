@@ -293,10 +293,16 @@ export function cvPlainText(cv: CvData): string {
   return out.filter(Boolean).join("\n");
 }
 
+const CONTACTISH = /@|^\+?[\d\s()-]{7,}$|^in\/|linkedin|^[\w-]+(\.[\w-]+)+(\/\S*)?$/i;
+
 function migrateStringContacts(lines: string[]): Contact[] {
   const out: Contact[] = [];
   for (const line of lines) {
-    for (const raw of line.split("·")) {
+    const parts = line.split("·").map((s) => s.trim());
+    // Keep plain descriptive lines (relocation, languages) as a single item.
+    const splittable = parts.some((p) => CONTACTISH.test(p));
+    for (const raw of splittable ? parts : [line]) {
+
       const label = raw.trim();
       if (!label) continue;
       const lower = label.toLowerCase();
