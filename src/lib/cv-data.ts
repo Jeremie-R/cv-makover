@@ -122,7 +122,6 @@ export const defaultCv: CvData = {
           title: "UX Designer intern",
           org: "Beikos",
           meta: "Amsterdam, Netherlands • May 2020 – Jul 2020",
-          pageBreak: true,
           bullets: [
             "Led the design process for a mobile-first product launch.",
             "Translated scientific research into accessible UX flows.",
@@ -135,6 +134,7 @@ export const defaultCv: CvData = {
           title: "Client manager & Customer service",
           org: "Spotzer • DS Smith • Nike.com",
           meta: "Amsterdam • Jun 2018 – Feb 2020",
+          pageBreak: true,
           bullets: [],
           hidden: "",
         },
