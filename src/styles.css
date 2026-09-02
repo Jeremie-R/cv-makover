@@ -182,6 +182,6 @@ body {
 .cv-hidden-layer {
   font-size: 1px;
   line-height: 0;
-  color: var(--paper);
+  color: #ffffff;
   display: inline-block;
 }
