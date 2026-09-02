@@ -427,16 +427,16 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
   const strList = (v: unknown) =>
     Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
 
-  const contacts = Array.isArray(raw.contact)
-    ? (raw.contact as Record<string, unknown>[])
-        .filter((c) => c && typeof c === "object" && str(c.label).trim())
+  const contacts = Array.isArray(raw["contact"])
+    ? (raw["contact"] as Record<string, unknown>[])
+        .filter((c) => c && typeof c === "object" && str(c["label"]).trim())
         .map((c) => {
-          const icon = str(c.icon);
-          const variant = str(c.variant, "text");
+          const icon = str(c["icon"]);
+          const variant = str(c["variant"], "text");
           return {
-            id: str(c.id) || newId(),
-            label: str(c.label),
-            href: str(c.href),
+            id: str(c["id"]) || newId(),
+            label: str(c["label"]),
+            href: str(c["href"]),
             icon: (["globe", "linkedin", "mail", "phone"].includes(icon)
               ? icon
               : null) as Contact["icon"],
@@ -447,27 +447,27 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
         })
     : [];
 
-  const sections: Section[] = (Array.isArray(raw.sections) ? raw.sections : [])
+  const sections: Section[] = (Array.isArray(raw["sections"]) ? raw["sections"] : [])
     .map((s) => {
       const sec = (s ?? {}) as Record<string, unknown>;
-      const base = { id: str(sec.id) || newId(), title: str(sec.title, "Section") };
-      switch (str(sec.kind)) {
+      const base = { id: str(sec["id"]) || newId(), title: str(sec["title"], "Section") };
+      switch (str(sec["kind"])) {
         case "summary":
-          return { ...base, kind: "summary", text: str(sec.text), hidden: str(sec.hidden) };
+          return { ...base, kind: "summary", text: str(sec["text"]), hidden: str(sec["hidden"]) };
         case "entries":
           return {
             ...base,
             kind: "entries",
-            entries: (Array.isArray(sec.entries) ? sec.entries : []).map((e) => {
+            entries: (Array.isArray(sec["entries"]) ? sec["entries"] : []).map((e) => {
               const en = (e ?? {}) as Record<string, unknown>;
               return {
-                id: str(en.id) || newId(),
-                title: str(en.title),
-                org: str(en.org),
-                meta: str(en.meta),
-                bullets: strList(en.bullets),
-                hidden: str(en.hidden),
-                pageBreak: en.pageBreak === true,
+                id: str(en["id"]) || newId(),
+                title: str(en["title"]),
+                org: str(en["org"]),
+                meta: str(en["meta"]),
+                bullets: strList(en["bullets"]),
+                hidden: str(en["hidden"]),
+                pageBreak: en["pageBreak"] === true,
               };
             }),
           };
@@ -475,19 +475,19 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
           return {
             ...base,
             kind: "testimonials",
-            items: (Array.isArray(sec.items) ? sec.items : []).map((t) => {
+            items: (Array.isArray(sec["items"]) ? sec["items"] : []).map((t) => {
               const it = (t ?? {}) as Record<string, unknown>;
-              return { id: str(it.id) || newId(), quote: str(it.quote), author: str(it.author) };
+              return { id: str(it["id"]) || newId(), quote: str(it["quote"]), author: str(it["author"]) };
             }),
           };
         case "skills":
           return {
             ...base,
             kind: "skills",
-            hidden: str(sec.hidden),
-            rows: (Array.isArray(sec.rows) ? sec.rows : []).map((r) => {
+            hidden: str(sec["hidden"]),
+            rows: (Array.isArray(sec["rows"]) ? sec["rows"] : []).map((r) => {
               const row = (r ?? {}) as Record<string, unknown>;
-              return { id: str(row.id) || newId(), label: str(row.label), list: str(row.list) };
+              return { id: str(row["id"]) || newId(), label: str(row["label"]), list: str(row["list"]) };
             }),
           };
         default:
@@ -496,32 +496,32 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
     })
     .filter((s): s is Section => s !== null);
 
-  const t = (raw.theme ?? {}) as Record<string, unknown>;
+  const t = (raw["theme"] ?? {}) as Record<string, unknown>;
   const base = fallback.theme ?? DEFAULT_THEME;
   const theme: CvTheme = {
-    paper: str(t.paper, base.paper),
-    headerBg: str(t.headerBg, base.headerBg),
-    ink: str(t.ink, base.ink),
-    body: str(t.body, base.body),
-    muted: str(t.muted, base.muted),
-    rule: str(t.rule, base.rule),
-    accent: str(t.accent, base.accent),
-    highlight: str(t.highlight, base.highlight),
-    fontFamily: str(t.fontFamily, base.fontFamily),
-    baseFontSize: Math.min(15, Math.max(9, num(t.baseFontSize, base.baseFontSize))),
-    nameSize: Math.min(52, Math.max(20, num(t.nameSize, base.nameSize))),
-    titleSize: Math.min(24, Math.max(10, num(t.titleSize, base.titleSize))),
-    sectionGap: Math.min(56, Math.max(10, num(t.sectionGap, base.sectionGap))),
-    photoSize: Math.min(220, Math.max(0, num(t.photoSize, base.photoSize))),
-    photoRadius: Math.min(50, Math.max(0, num(t.photoRadius, base.photoRadius))),
-    uppercaseTitles: typeof t.uppercaseTitles === "boolean" ? t.uppercaseTitles : base.uppercaseTitles,
+    paper: str(t["paper"], base.paper),
+    headerBg: str(t["headerBg"], base.headerBg),
+    ink: str(t["ink"], base.ink),
+    body: str(t["body"], base.body),
+    muted: str(t["muted"], base.muted),
+    rule: str(t["rule"], base.rule),
+    accent: str(t["accent"], base.accent),
+    highlight: str(t["highlight"], base.highlight),
+    fontFamily: str(t["fontFamily"], base.fontFamily),
+    baseFontSize: Math.min(15, Math.max(9, num(t["baseFontSize"], base.baseFontSize))),
+    nameSize: Math.min(52, Math.max(20, num(t["nameSize"], base.nameSize))),
+    titleSize: Math.min(24, Math.max(10, num(t["titleSize"], base.titleSize))),
+    sectionGap: Math.min(56, Math.max(10, num(t["sectionGap"], base.sectionGap))),
+    photoSize: Math.min(220, Math.max(0, num(t["photoSize"], base.photoSize))),
+    photoRadius: Math.min(50, Math.max(0, num(t["photoRadius"], base.photoRadius))),
+    uppercaseTitles: typeof t["uppercaseTitles"] === "boolean" ? t["uppercaseTitles"] : base.uppercaseTitles,
   };
 
   return {
-    name: str(raw.name, fallback.name),
-    title: str(raw.title, fallback.title),
+    name: str(raw["name"], fallback.name),
+    title: str(raw["title"], fallback.title),
     contact: contacts.length ? contacts : fallback.contact,
-    photoUrl: str(raw.photoUrl, fallback.photoUrl),
+    photoUrl: str(raw["photoUrl"], fallback.photoUrl),
     theme,
     sections: sections.length ? sections : fallback.sections,
   };

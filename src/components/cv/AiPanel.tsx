@@ -50,7 +50,7 @@ export function AiPanel({ cv, onChange }: Props) {
     setBusy("edit");
     try {
       const res = await runEdit({ data: { prompt: text, cv } });
-      apply(res.cv, cv);
+      apply(JSON.parse((res as { cv: string }).cv), cv);
       setPrompt("");
       toast.success("CV updated");
     } catch (e) {
@@ -72,7 +72,7 @@ export function AiPanel({ cv, onChange }: Props) {
       const res = await runImport({
         data: { filename: file.name, mimeType: file.type || "text/plain", dataUrl },
       });
-      apply(res.cv, cv);
+      apply(JSON.parse((res as { cv: string }).cv), cv);
       toast.success("CV imported — review and refine it below");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not read that CV");
