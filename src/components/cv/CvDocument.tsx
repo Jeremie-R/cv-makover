@@ -199,14 +199,14 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
         {entry.bullets.length > 0 && (
           <ul
             style={{
-              margin: "4px 0 0 16px",
+              margin: "8px 0 0 16px",
               color: BODY,
               listStyle: "disc",
               fontSize: 12.5,
             }}
           >
             {entry.bullets.map((b, i) => (
-              <li key={i} style={{ marginBottom: 2 }}>
+              <li key={i} style={{ marginBottom: 4 }}>
                 <Editable
                   value={b}
                   editable={editable}
