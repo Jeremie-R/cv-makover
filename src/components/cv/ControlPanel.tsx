@@ -483,41 +483,42 @@ export function ControlPanel({ cv, onChange }: Props) {
                   key={t.id}
                   className="rounded-xl border border-border/60 bg-secondary/40 p-3"
                 >
-                  <div className="flex flex-1 flex-col items-start gap-2">
-                    <Field id={`quote-${t.id}`} label="Quote">
-                      <Textarea
-                        value={t.quote}
-                        onChange={(e) =>
-                          edit((d) => {
-                            const s = sectionAt(d, section.id);
-                            if (s.kind === "testimonials") {
-                              const it = s.items.find((x) => x.id === t.id);
-                              if (it) it.quote = e.target.value;
-                            }
-                          })
-                        }
-                        rows={4}
-                        className="text-xs"
-                        placeholder="What they said about working with you."
-                      />
-                    </Field>
-                    <Field id={`author-${t.id}`} label="Author">
-                      <Input
-                        value={t.author}
-                        onChange={(e) =>
-                          edit((d) => {
-                            const s = sectionAt(d, section.id);
-                            if (s.kind === "testimonials") {
-                              const it = s.items.find((x) => x.id === t.id);
-                              if (it) it.author = e.target.value;
-                            }
-                          })
-                        }
-                        placeholder="Name — Role, Company"
-                        className="h-8 text-xs"
-                      />
-                    </Field>
-                  </div>
+                  <div className="flex items-start gap-2">
+                    <div className="flex flex-1 flex-col gap-2">
+                      <Field id={`quote-${t.id}`} label="Quote">
+                        <Textarea
+                          value={t.quote}
+                          onChange={(e) =>
+                            edit((d) => {
+                              const s = sectionAt(d, section.id);
+                              if (s.kind === "testimonials") {
+                                const it = s.items.find((x) => x.id === t.id);
+                                if (it) it.quote = e.target.value;
+                              }
+                            })
+                          }
+                          rows={4}
+                          className="text-xs"
+                          placeholder="What they said about working with you."
+                        />
+                      </Field>
+                      <Field id={`author-${t.id}`} label="Author">
+                        <Input
+                          value={t.author}
+                          onChange={(e) =>
+                            edit((d) => {
+                              const s = sectionAt(d, section.id);
+                              if (s.kind === "testimonials") {
+                                const it = s.items.find((x) => x.id === t.id);
+                                if (it) it.author = e.target.value;
+                              }
+                            })
+                          }
+                          placeholder="Name — Role, Company"
+                          className="h-8 text-xs"
+                        />
+                      </Field>
+                    </div>
                     <div className="flex shrink-0 flex-col gap-1">
                       <IconBtn
                         label="Move up"
