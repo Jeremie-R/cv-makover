@@ -1,6 +1,6 @@
 import { Editable } from "./Editable";
 import type { CvData, Entry, Section } from "@/lib/cv-data";
-import cutout from "@/assets/jeremie_cutout.png.asset.json";
+import photo from "@/assets/jeremie_citric.png.asset.json";
 
 const PAPER = "#FFFFFF";
 const BEIGE = "#F1F0EC";
@@ -376,45 +376,18 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                   ))}
                 </div>
               </div>
-              <div
+              <img
+                src={/jeremie_(photo|cutout)/.test(cv.photoUrl) ? photo.url : cv.photoUrl}
+                alt={cv.name}
+                crossOrigin="anonymous"
                 style={{
-                  position: "relative",
                   width: 132,
                   height: 132,
+                  borderRadius: "50%",
+                  objectFit: "cover",
                   flexShrink: 0,
                 }}
-              >
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    background: `linear-gradient(150deg, ${CITRIC} 0%, ${SAGE} 100%)`,
-                    borderRadius: "58% 42% 47% 53% / 46% 40% 60% 54%",
-                  }}
-                />
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    overflow: "hidden",
-                    borderRadius: "58% 42% 47% 53% / 46% 40% 60% 54%",
-                  }}
-                >
-                  <img
-                    src={cv.photoUrl}
-                    alt={cv.name}
-                    crossOrigin="anonymous"
-                    style={{
-                      position: "absolute",
-                      left: "50%",
-                      bottom: -4,
-                      transform: "translateX(-50%)",
-                      width: 150,
-                      objectFit: "contain",
-                    }}
-                  />
-                </div>
-              </div>
+              />
             </div>
           ) : null}
           <div style={{ padding: pageIndex === 0 ? "0 20mm 18mm" : "22mm 20mm 18mm" }}>
