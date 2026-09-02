@@ -60,7 +60,7 @@ function CvEditor() {
         .select("data")
         .eq("user_id", user.id)
         .maybeSingle();
-      if (row?.data && active) setCv(row.data as unknown as CvData);
+      if (row?.data && active) setCv(normalizeCv(row.data));
     })();
     return () => {
       active = false;
