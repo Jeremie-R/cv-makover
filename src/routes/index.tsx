@@ -46,7 +46,7 @@ function CvEditor() {
       const local = localStorage.getItem(LOCAL_KEY);
       if (local && active) {
         try {
-          setCv(JSON.parse(local) as CvData);
+          setCv(normalizeCv(JSON.parse(local)));
         } catch {
           /* ignore malformed draft */
         }
