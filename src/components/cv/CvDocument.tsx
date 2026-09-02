@@ -1,6 +1,7 @@
 import { Editable } from "./Editable";
-import type { CvData, Entry, Section } from "@/lib/cv-data";
+import type { Contact, CvData, Entry, Section } from "@/lib/cv-data";
 import photo from "@/assets/jeremie_citric.png.asset.json";
+import { Globe, Linkedin, Mail, Phone } from "lucide-react";
 
 const PAPER = "#FFFFFF";
 const BEIGE = "#F1F0EC";
