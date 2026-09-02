@@ -1,7 +1,9 @@
 import { Editable } from "./Editable";
 import type { CvData, Entry, Section } from "@/lib/cv-data";
+import cutout from "@/assets/jeremie_cutout.png.asset.json";
 
-const PAPER = "#F1F0EC";
+const PAPER = "#FFFFFF";
+const BEIGE = "#F1F0EC";
 const INK = "#122F26";
 const BODY = "#3A4642";
 const MUTED = "#7C8783";
@@ -316,9 +318,9 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
           {pageIndex === 0 ? (
             <div
               style={{
-                background: INK,
-                color: PAPER,
-                padding: "20mm 20mm 13mm",
+                background: BEIGE,
+                color: INK,
+                padding: "18mm 20mm 12mm",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "flex-end",
@@ -348,7 +350,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                     fontSize: 15,
                     fontWeight: 300,
                     letterSpacing: "0.02em",
-                    opacity: 0.8,
+                    color: MUTED,
                     marginTop: 2,
                   }}
                 />
@@ -360,7 +362,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                     marginTop: 12,
                     fontSize: 11.5,
                     lineHeight: 1.7,
-                    opacity: 0.82,
+                    color: BODY,
                   }}
                 >
                   {cv.contact.map((line, i) => (
@@ -374,18 +376,45 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                   ))}
                 </div>
               </div>
-              <img
-                src={cv.photoUrl}
-                alt={cv.name}
-                crossOrigin="anonymous"
+              <div
                 style={{
-                  width: 112,
-                  height: 112,
-                  borderRadius: "50%",
-                  objectFit: "cover",
+                  position: "relative",
+                  width: 132,
+                  height: 132,
                   flexShrink: 0,
                 }}
-              />
+              >
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    background: `linear-gradient(150deg, ${CITRIC} 0%, ${SAGE} 100%)`,
+                    borderRadius: "58% 42% 47% 53% / 46% 40% 60% 54%",
+                  }}
+                />
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    overflow: "hidden",
+                    borderRadius: "58% 42% 47% 53% / 46% 40% 60% 54%",
+                  }}
+                >
+                  <img
+                    src={cv.photoUrl}
+                    alt={cv.name}
+                    crossOrigin="anonymous"
+                    style={{
+                      position: "absolute",
+                      left: "50%",
+                      bottom: -4,
+                      transform: "translateX(-50%)",
+                      width: 150,
+                      objectFit: "contain",
+                    }}
+                  />
+                </div>
+              </div>
             </div>
           ) : null}
           <div style={{ padding: pageIndex === 0 ? "0 20mm 18mm" : "22mm 20mm 18mm" }}>
