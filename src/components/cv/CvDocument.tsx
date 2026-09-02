@@ -128,7 +128,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
   };
 
   const SectionTitle = ({ section }: { section: Section }) => (
-    <div style={{ marginTop: 16, marginBottom: 10 }}>
+    <div style={{ marginTop: 22, marginBottom: 14 }}>
       <Editable
         value={section.title}
         editable={editable}
