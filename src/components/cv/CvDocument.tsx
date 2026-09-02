@@ -463,20 +463,15 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                 />
                 <div
                   style={{
-                    marginTop: 12,
-                    fontSize: 11.5,
-                    lineHeight: 1.7,
-                    color: BODY,
+                    marginTop: 14,
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: "8px 14px",
                   }}
                 >
-                  {cv.contact.map((line, i) => (
-                    <Editable
-                      key={i}
-                      value={line}
-                      editable={editable}
-                      onChange={(v) => set((d) => void (d.contact[i] = v))}
-                      className="outline-none"
-                    />
+                  {cv.contact.map((c, i) => (
+                    <ContactItem key={c.id} contact={c} index={i} />
                   ))}
                 </div>
               </div>
