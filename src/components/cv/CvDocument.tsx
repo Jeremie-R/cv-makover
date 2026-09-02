@@ -7,6 +7,7 @@ const BODY = "#3A4642";
 const MUTED = "#7C8783";
 const RULE = "#DCD9D1";
 const SAGE = "#8FB0A0";
+const CITRIC = "#DFF56B";
 
 type Props = {
   cv: CvData;
@@ -15,9 +16,7 @@ type Props = {
   pageRefs: React.MutableRefObject<(HTMLDivElement | null)[]>;
 };
 
-type Block =
-  | { key: string; node: React.ReactNode }
-  | { key: "__break"; node: null };
+type Block = { key: string; node: React.ReactNode };
 
 export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
   const set = (fn: (draft: CvData) => void) => {
@@ -32,143 +31,119 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
       if (s) fn(s);
     });
 
-  /* ---------- shared bits ---------- */
-
-  const SectionHead = ({ title, id }: { title: string; id: string }) => (
-    <div style={{ marginBottom: 10 }}>
-      <Editable
-        value={title}
-        editable={editable}
-        onChange={(v) => updateSection(id, (s) => void (s.title = v))}
-        className="outline-none"
-        style-data="head"
-        {...({} as object)}
-      />
-      <div style={{ height: 1, background: RULE, marginTop: 5 }} />
-    </div>
-  );
-
   const Hidden = ({ text }: { text: string }) =>
     text ? <span className="cv-hidden-layer">{text}</span> : null;
 
-  const EntryBlock = ({
-    entry,
-    sectionId,
-  }: {
-    entry: Entry;
-    sectionId: string;
-  }) => (
-    <div style={{ marginBottom: 10 }}>
-      <div
+  const SectionTitle = ({ section }: { section: Section }) => (
+    <div style={{ marginTop: 16, marginBottom: 10 }}>
+      <Editable
+        value={section.title}
+        editable={editable}
+        onChange={(v) => updateSection(section.id, (s) => void (s.title = v))}
+        className="outline-none"
         style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "baseline",
-          gap: 12,
+          fontSize: 10.5,
+          fontWeight: 500,
+          letterSpacing: "0.14em",
+          textTransform: "uppercase",
+          color: INK,
         }}
-      >
-        <div style={{ fontSize: 13, fontWeight: 500, color: INK }}>
-          <Editable
-            value={entry.title}
-            editable={editable}
-            onChange={(v) =>
-              updateSection(sectionId, (s) => {
-                if (s.kind === "entries") {
-                  const e = s.entries.find((x) => x.id === entry.id);
-                  if (e) e.title = v;
-                }
-              })
-            }
-            as="span"
-            className="outline-none"
-          />
-          {entry.org ? (
-            <>
-              <span style={{ color: MUTED }}> — </span>
-              <Editable
-                value={entry.org}
-                editable={editable}
-                onChange={(v) =>
-                  updateSection(sectionId, (s) => {
-                    if (s.kind === "entries") {
-                      const e = s.entries.find((x) => x.id === entry.id);
-                      if (e) e.org = v;
-                    }
-                  })
-                }
-                as="span"
-                className="outline-none"
-              />
-            </>
-          ) : null}
-        </div>
-        <Editable
-          value={entry.meta}
-          editable={editable}
-          onChange={(v) =>
-            updateSection(sectionId, (s) => {
-              if (s.kind === "entries") {
-                const e = s.entries.find((x) => x.id === entry.id);
-                if (e) e.meta = v;
-              }
-            })
-          }
-          as="span"
-          className="outline-none"
-        />
-      </div>
-      {entry.bullets.length > 0 && (
-        <ul style={{ margin: "4px 0 0 16px", color: BODY, listStyle: "disc" }}>
-          {entry.bullets.map((b, i) => (
-            <li key={i} style={{ marginBottom: 2 }}>
-              <Editable
-                value={b}
-                editable={editable}
-                onChange={(v) =>
-                  updateSection(sectionId, (s) => {
-                    if (s.kind === "entries") {
-                      const e = s.entries.find((x) => x.id === entry.id);
-                      if (e) e.bullets[i] = v;
-                    }
-                  })
-                }
-                as="span"
-                className="outline-none"
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-      <Hidden text={entry.hidden} />
+      />
+      <div style={{ height: 1, background: RULE, marginTop: 6 }} />
     </div>
   );
 
-  /* ---------- blocks in document order ---------- */
+  const EntryBlock = ({ entry, sectionId }: { entry: Entry; sectionId: string }) => {
+    const patch = (fn: (e: Entry) => void) =>
+      updateSection(sectionId, (s) => {
+        if (s.kind === "entries") {
+          const e = s.entries.find((x) => x.id === entry.id);
+          if (e) fn(e);
+        }
+      });
 
-  const blocks: Block[] = [];
+    return (
+      <div style={{ marginBottom: 10 }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "baseline",
+            gap: 12,
+          }}
+        >
+          <div style={{ fontSize: 13, fontWeight: 500, color: INK }}>
+            <Editable
+              value={entry.title}
+              editable={editable}
+              onChange={(v) => patch((e) => void (e.title = v))}
+              as="span"
+              className="outline-none"
+            />
+            {entry.org ? (
+              <>
+                <span style={{ color: MUTED, fontWeight: 300 }}> — </span>
+                <Editable
+                  value={entry.org}
+                  editable={editable}
+                  onChange={(v) => patch((e) => void (e.org = v))}
+                  as="span"
+                  className="outline-none"
+                  style={{ fontWeight: 300 }}
+                />
+              </>
+            ) : null}
+          </div>
+          <Editable
+            value={entry.meta}
+            editable={editable}
+            onChange={(v) => patch((e) => void (e.meta = v))}
+            as="span"
+            className="outline-none"
+            style={{ fontSize: 11, color: MUTED, whiteSpace: "nowrap" }}
+          />
+        </div>
+        {entry.bullets.length > 0 && (
+          <ul
+            style={{
+              margin: "4px 0 0 16px",
+              color: BODY,
+              listStyle: "disc",
+              fontSize: 12.5,
+            }}
+          >
+            {entry.bullets.map((b, i) => (
+              <li key={i} style={{ marginBottom: 2 }}>
+                <Editable
+                  value={b}
+                  editable={editable}
+                  onChange={(v) => patch((e) => void (e.bullets[i] = v))}
+                  as="span"
+                  className="outline-none"
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+        <Hidden text={entry.hidden} />
+      </div>
+    );
+  };
+
+  /* ---------- blocks in document order, split at explicit page breaks ---------- */
+
+  const pages: Block[][] = [[]];
+  const push = (b: Block) => pages[pages.length - 1]!.push(b);
+  const breakPage = () => pages.push([]);
 
   for (const section of cv.sections) {
-    if (section.kind === "entries") {
-      blocks.push({
-        key: `${section.id}-head`,
-        node: <SectionTitle title={section.title} />,
-      });
-      for (const entry of section.entries) {
-        if (entry.pageBreak) blocks.push({ key: "__break", node: null });
-        blocks.push({
-          key: entry.id,
-          node: <EntryBlock entry={entry} sectionId={section.id} />,
-        });
-      }
-    } else if (section.kind === "summary") {
-      blocks.push({
-        key: `${section.id}-head`,
-        node: <SectionTitle title={section.title} />,
-      });
-      blocks.push({
+    push({ key: `${section.id}-head`, node: <SectionTitle section={section} /> });
+
+    if (section.kind === "summary") {
+      push({
         key: section.id,
         node: (
-          <p style={{ fontSize: 12.5, color: BODY, marginBottom: 4 }}>
+          <p style={{ fontSize: 12.5, color: BODY }}>
             <Editable
               value={section.text}
               editable={editable}
@@ -184,20 +159,28 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
           </p>
         ),
       });
-    } else if (section.kind === "testimonials") {
-      blocks.push({
-        key: `${section.id}-head`,
-        node: <SectionTitle title={section.title} />,
-      });
+    }
+
+    if (section.kind === "entries") {
+      for (const entry of section.entries) {
+        if (entry.pageBreak) breakPage();
+        push({
+          key: entry.id,
+          node: <EntryBlock entry={entry} sectionId={section.id} />,
+        });
+      }
+    }
+
+    if (section.kind === "testimonials") {
       for (const t of section.items) {
-        blocks.push({
+        push({
           key: t.id,
           node: (
             <div
               style={{
                 marginBottom: 10,
-                padding: "8px 12px",
-                borderRadius: 14,
+                padding: "9px 14px",
+                borderRadius: 16,
                 background: "rgba(143,176,160,0.10)",
                 borderLeft: `2px solid ${SAGE}`,
               }}
@@ -220,10 +203,10 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
               </div>
               <div
                 style={{
-                  marginTop: 4,
-                  fontSize: 10.5,
+                  marginTop: 5,
+                  fontSize: 10,
                   fontWeight: 500,
-                  letterSpacing: "0.06em",
+                  letterSpacing: "0.08em",
                   textTransform: "uppercase",
                   color: INK,
                 }}
@@ -247,12 +230,10 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
           ),
         });
       }
-    } else if (section.kind === "skills") {
-      blocks.push({
-        key: `${section.id}-head`,
-        node: <SectionTitle title={section.title} />,
-      });
-      blocks.push({
+    }
+
+    if (section.kind === "skills") {
+      push({
         key: section.id,
         node: (
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -263,13 +244,13 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                   display: "flex",
                   fontSize: 12,
                   gap: 10,
-                  padding: "6px 12px",
+                  padding: "7px 14px",
                   borderRadius: 999,
-                  background: "rgba(18,47,38,0.04)",
+                  background: "rgba(18,47,38,0.045)",
                 }}
               >
                 <div
-                  style={{ width: 118, fontWeight: 500, color: INK, flexShrink: 0 }}
+                  style={{ width: 112, fontWeight: 500, color: INK, flexShrink: 0 }}
                 >
                   <Editable
                     value={r.label}
@@ -311,16 +292,8 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
     }
   }
 
-  /* ---------- split into A4 pages at explicit breaks ---------- */
-
-  const pages: Block[][] = [[]];
-  for (const b of blocks) {
-    if (b.key === "__break") pages.push([]);
-    else pages[pages.length - 1]!.push(b);
-  }
-
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
       {pages.map((page, pageIndex) => (
         <div
           key={pageIndex}
@@ -338,16 +311,84 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
             lineHeight: 1.5,
             boxShadow: "0 18px 50px -24px rgba(18,47,38,0.35)",
             overflow: "hidden",
-            display: "flex",
-            flexDirection: "column",
           }}
         >
-          {pageIndex === 0 ? <Header /> : null}
-          <div
-            style={{
-              padding: pageIndex === 0 ? "0 20mm 18mm" : "22mm 20mm 18mm",
-            }}
-          >
+          {pageIndex === 0 ? (
+            <div
+              style={{
+                background: INK,
+                color: PAPER,
+                padding: "20mm 20mm 13mm",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "flex-end",
+                gap: 20,
+                marginBottom: 6,
+              }}
+            >
+              <div>
+                <Editable
+                  value={cv.name}
+                  editable={editable}
+                  onChange={(v) => set((d) => void (d.name = v))}
+                  className="outline-none"
+                  style={{
+                    fontSize: 34,
+                    fontWeight: 300,
+                    letterSpacing: "-0.01em",
+                    lineHeight: 1.05,
+                  }}
+                />
+                <Editable
+                  value={cv.title}
+                  editable={editable}
+                  onChange={(v) => set((d) => void (d.title = v))}
+                  className="outline-none"
+                  style={{
+                    fontSize: 15,
+                    fontWeight: 300,
+                    letterSpacing: "0.02em",
+                    opacity: 0.8,
+                    marginTop: 2,
+                  }}
+                />
+                <div
+                  style={{ marginTop: 14, height: 2, width: 46, background: CITRIC }}
+                />
+                <div
+                  style={{
+                    marginTop: 12,
+                    fontSize: 11.5,
+                    lineHeight: 1.7,
+                    opacity: 0.82,
+                  }}
+                >
+                  {cv.contact.map((line, i) => (
+                    <Editable
+                      key={i}
+                      value={line}
+                      editable={editable}
+                      onChange={(v) => set((d) => void (d.contact[i] = v))}
+                      className="outline-none"
+                    />
+                  ))}
+                </div>
+              </div>
+              <img
+                src={cv.photoUrl}
+                alt={cv.name}
+                crossOrigin="anonymous"
+                style={{
+                  width: 112,
+                  height: 112,
+                  borderRadius: "50%",
+                  objectFit: "cover",
+                  flexShrink: 0,
+                }}
+              />
+            </div>
+          ) : null}
+          <div style={{ padding: pageIndex === 0 ? "0 20mm 18mm" : "22mm 20mm 18mm" }}>
             {page.map((b) => (
               <div key={b.key}>{b.node}</div>
             ))}
@@ -356,101 +397,4 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
       ))}
     </div>
   );
-
-  /* ---------- header ---------- */
-
-  function Header() {
-    return (
-      <div
-        style={{
-          background: INK,
-          color: PAPER,
-          padding: "22mm 20mm 14mm",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-end",
-          gap: 20,
-          marginBottom: 22,
-        }}
-      >
-        <div>
-          <Editable
-            value={cv.name}
-            editable={editable}
-            onChange={(v) => set((d) => void (d.name = v))}
-            className="outline-none"
-            as="div"
-          />
-          <div
-            style={{
-              fontSize: 30,
-              fontWeight: 200,
-              letterSpacing: "-0.01em",
-              lineHeight: 1.05,
-              marginTop: -2,
-            }}
-          >
-            <Editable
-              value={cv.title}
-              editable={editable}
-              onChange={(v) => set((d) => void (d.title = v))}
-              as="span"
-              className="outline-none"
-            />
-          </div>
-          <div
-            style={{
-              marginTop: 14,
-              height: 2,
-              width: 46,
-              background: "#DFF56B",
-            }}
-          />
-          <div style={{ marginTop: 12, fontSize: 11.5, lineHeight: 1.7, opacity: 0.85 }}>
-            {cv.contact.map((line, i) => (
-              <Editable
-                key={i}
-                value={line}
-                editable={editable}
-                onChange={(v) => set((d) => void (d.contact[i] = v))}
-                className="outline-none"
-              />
-            ))}
-          </div>
-        </div>
-        <img
-          src={cv.photoUrl}
-          alt={cv.name}
-          crossOrigin="anonymous"
-          style={{
-            width: 112,
-            height: 112,
-            borderRadius: "50%",
-            objectFit: "cover",
-            flexShrink: 0,
-          }}
-        />
-      </div>
-    );
-
-  }
-
-  function SectionTitle({ title }: { title: string }) {
-    return (
-      <div style={{ marginTop: 14, marginBottom: 10 }}>
-        <div
-          style={{
-            fontSize: 10.5,
-            fontWeight: 500,
-            letterSpacing: "0.14em",
-            textTransform: "uppercase",
-            color: INK,
-          }}
-        >
-          {title}
-        </div>
-        <div style={{ height: 1, background: RULE, marginTop: 6 }} />
-      </div>
-    );
-  }
 }
