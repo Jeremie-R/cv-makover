@@ -212,8 +212,9 @@ export function ControlPanel({ cv, onChange }: Props) {
                                 if (item) {
                                   const val = e.target.value;
                                   item.icon = val
-                                    ? (val as Exclude<Contact["icon"], null>)
+                                    ? (val as "globe" | "linkedin" | "mail" | "phone")
                                     : null;
+
                                 }
                               })
                             }

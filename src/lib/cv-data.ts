@@ -293,22 +293,75 @@ export function cvPlainText(cv: CvData): string {
   return out.filter(Boolean).join("\n");
 }
 
+const CONTACTISH = /@|^\+?[\d\s()-]{7,}$|^in\/|linkedin|^[\w-]+(\.[\w-]+)+(\/\S*)?$/i;
+
 function migrateStringContacts(lines: string[]): Contact[] {
-  return lines.map((label) => ({
-    id: newId(),
-    label,
-    href: "",
-    icon: null,
-    variant: "text" as const,
-  }));
+  const out: Contact[] = [];
+  for (const line of lines) {
+    const parts = line.split("·").map((s) => s.trim());
+    // Keep plain descriptive lines (relocation, languages) as a single item.
+    const splittable = parts.some((p) => CONTACTISH.test(p));
+    for (const raw of splittable ? parts : [line]) {
+
+      const label = raw.trim();
+      if (!label) continue;
+      const lower = label.toLowerCase();
+      if (/^[\w.+-]+@[\w-]+\.[\w.]+$/.test(label)) {
+        out.push({ id: newId(), label, href: `mailto:${label}`, icon: "mail", variant: "link" });
+      } else if (/^\+?[\d\s()-]{7,}$/.test(label)) {
+        out.push({
+          id: newId(),
+          label,
+          href: `tel:${label.replace(/[^\d+]/g, "")}`,
+          icon: "phone",
+          variant: "link",
+        });
+      } else if (lower.startsWith("in/") || lower.includes("linkedin")) {
+        const handle = label.replace(/^in\//i, "");
+        out.push({
+          id: newId(),
+          label: `in/${handle}`,
+          href: `https://www.linkedin.com/in/${handle}`,
+          icon: "linkedin",
+          variant: "pill",
+        });
+      } else if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(label) && !lower.startsWith("languages")) {
+        out.push({
+          id: newId(),
+          label,
+          href: `https://${label}`,
+          icon: "globe",
+          variant: "pill",
+        });
+      } else {
+        out.push({ id: newId(), label, href: "", icon: null, variant: "text" });
+      }
+    }
+  }
+  return out;
 }
+
 
 /** Upgrade a stored CV that used the older string-array contact format. */
 export function normalizeCv(data: unknown): CvData {
   if (!data || typeof data !== "object") return defaultCv;
-  const cv = data as Partial<CvData>;
-  if (Array.isArray(cv.contact) && cv.contact.length > 0 && typeof cv.contact[0] === "string") {
-    cv.contact = migrateStringContacts(cv.contact as string[]);
-  }
+  const cv = { ...(data as Partial<CvData>) };
+  const raw = Array.isArray(cv.contact) ? (cv.contact as unknown[]) : [];
+  const strings = raw.filter((c): c is string => typeof c === "string");
+  const objects = raw.filter(
+    (c): c is Contact => !!c && typeof c === "object" && typeof (c as Contact).label === "string",
+  );
+  const migrated = [
+    ...migrateStringContacts(strings),
+    ...objects.map((c) => ({
+      id: c.id ?? newId(),
+      label: c.label,
+      href: c.href ?? "",
+      icon: c.icon ?? null,
+      variant: c.variant ?? (c.href ? "link" : "text"),
+    })),
+  ];
+  cv.contact = migrated.length > 0 ? migrated : defaultCv.contact;
   return { ...defaultCv, ...cv, sections: cv.sections ?? defaultCv.sections } as CvData;
 }
+
