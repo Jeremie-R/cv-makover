@@ -128,7 +128,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
   };
 
   const SectionTitle = ({ section }: { section: Section }) => (
-    <div style={{ marginTop: 22, marginBottom: 14 }}>
+    <div style={{ marginTop: 28, marginBottom: 18 }}>
       <Editable
         value={section.title}
         editable={editable}
@@ -156,7 +156,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
       });
 
     return (
-      <div style={{ marginBottom: 14 }}>
+      <div style={{ marginBottom: 18 }}>
         <div
           style={{
             display: "flex",
@@ -489,7 +489,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
               />
             </div>
           ) : null}
-          <div style={{ padding: pageIndex === 0 ? "0 20mm 18mm" : "22mm 20mm 18mm" }}>
+          <div style={{ padding: pageIndex === 0 ? "6mm 20mm 18mm" : "26mm 20mm 18mm" }}>
             {page.map((b) => (
               <div key={b.key}>{b.node}</div>
             ))}
