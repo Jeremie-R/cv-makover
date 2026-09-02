@@ -355,7 +355,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                     fontWeight: 500,
                     color: INK,
                     letterSpacing: "0.04em",
-                    marginBottom: 2,
+                    marginBottom: 3,
                   }}
                 >
                   <Editable
