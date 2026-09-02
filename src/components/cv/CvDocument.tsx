@@ -103,7 +103,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
         }
       : {
           ...common,
-          color: "#0D6260",
+          color: ACCENT,
           textDecoration: "none",
           borderBottom: "none",
         };
@@ -461,7 +461,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                   }}
                 />
                 <div
-                  style={{ marginTop: 14, height: 2, width: 46, background: "#0D6260" }}
+                  style={{ marginTop: 14, height: 2, width: 46, background: ACCENT }}
                 />
                 <div
                   style={{
