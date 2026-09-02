@@ -21,7 +21,7 @@ export function Editable({
   editable = true,
   as = "div",
 }: Props) {
-  const ref = useRef<HTMLElement | null>(null);
+  const ref = useRef<HTMLDivElement | HTMLSpanElement | HTMLParagraphElement | null>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -30,11 +30,11 @@ export function Editable({
     }
   }, [value]);
 
-  const Tag = as as "div";
+  const Tag = as;
 
   return (
     <Tag
-      ref={ref as Ref<HTMLDivElement>}
+      ref={ref as Ref<never>}
       className={className}
       style={style}
       contentEditable={editable}
