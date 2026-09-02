@@ -355,7 +355,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                   }}
                 />
                 <div
-                  style={{ marginTop: 14, height: 2, width: 46, background: CITRIC }}
+                  style={{ marginTop: 14, height: 2, width: 46, background: "#0D6260" }}
                 />
                 <div
                   style={{
