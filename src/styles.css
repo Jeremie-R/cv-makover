@@ -208,11 +208,6 @@ body {
     print-color-adjust: exact !important;
   }
 
-  /* Hide everything except the CV pages */
-  body :not(:has([data-cv-page])):not(:has(*)) {
-    /* no-op guard for browsers without :has */
-  }
-
   .print-hide {
     display: none !important;
   }
