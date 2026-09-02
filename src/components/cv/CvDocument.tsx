@@ -156,7 +156,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
       });
 
     return (
-      <div style={{ marginBottom: 10 }}>
+      <div style={{ marginBottom: 14 }}>
         <div
           style={{
             display: "flex",
