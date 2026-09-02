@@ -93,7 +93,6 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
           ...common,
           color: INK,
           background: PAPER,
-          border: `1px solid ${RULE}`,
           borderRadius: 999,
           padding: "3px 10px",
           fontWeight: 500,
