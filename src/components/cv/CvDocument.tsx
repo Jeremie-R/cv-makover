@@ -37,6 +37,95 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
   const Hidden = ({ text }: { text: string }) =>
     text ? <span className="cv-hidden-layer">{text}</span> : null;
 
+  const iconMap = {
+    globe: Globe,
+    linkedin: Linkedin,
+    mail: Mail,
+    phone: Phone,
+  };
+
+  const ContactItem = ({
+    contact,
+    index,
+  }: {
+    contact: Contact;
+    index: number;
+  }) => {
+    const setContact = (fn: (c: Contact) => void) =>
+      set((d) => {
+        const c = d.contact[index];
+        if (c) fn(c);
+      });
+    const Icon = contact.icon ? iconMap[contact.icon] : null;
+    const label = (
+      <Editable
+        value={contact.label}
+        editable={editable}
+        onChange={(v) => setContact((c) => void (c.label = v))}
+        as="span"
+        className="outline-none"
+      />
+    );
+    const common: React.CSSProperties = {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 5,
+      fontSize: 10.5,
+      lineHeight: 1.5,
+    };
+    const iconNode = Icon ? (
+      <Icon size={12} strokeWidth={2} />
+    ) : null;
+
+    if (contact.variant === "text" || !contact.href) {
+      return (
+        <span style={{ ...common, color: BODY }}>
+          {iconNode}
+          {label}
+        </span>
+      );
+    }
+
+    const isPill = contact.variant === "pill";
+    const style: React.CSSProperties = isPill
+      ? {
+          ...common,
+          color: INK,
+          background: PAPER,
+          border: `1px solid ${RULE}`,
+          borderRadius: 999,
+          padding: "3px 10px",
+          fontWeight: 500,
+          textDecoration: "none",
+        }
+      : {
+          ...common,
+          color: "#0D6260",
+          textDecoration: "none",
+          borderBottom: `1px solid ${RULE}`,
+        };
+
+    return (
+      <a
+        href={contact.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={style}
+        onClick={(e) => {
+          if (
+            document.activeElement &&
+            e.currentTarget.contains(document.activeElement)
+          ) {
+            e.preventDefault();
+          }
+        }}
+      >
+        {iconNode}
+        {label}
+      </a>
+    );
+  };
+
   const SectionTitle = ({ section }: { section: Section }) => (
     <div style={{ marginTop: 16, marginBottom: 10 }}>
       <Editable
