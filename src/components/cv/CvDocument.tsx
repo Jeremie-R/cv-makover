@@ -1,7 +1,8 @@
 import { Editable } from "./Editable";
 import type { CvData, Entry, Section } from "@/lib/cv-data";
 
-const PAPER = "#F1F0EC";
+const PAPER = "#FFFFFF";
+const BEIGE = "#F1F0EC";
 const INK = "#122F26";
 const BODY = "#3A4642";
 const MUTED = "#7C8783";
