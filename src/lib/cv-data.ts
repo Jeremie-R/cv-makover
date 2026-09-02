@@ -522,7 +522,7 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
     name: str(raw["name"], fallback.name),
     title: str(raw["title"], fallback.title),
     contact: contacts.length ? contacts : fallback.contact,
-    photoUrl: str(raw["photoUrl"], fallback.photoUrl),
+    photoUrl: str(raw["photoUrl"]).trim() || fallback.photoUrl,
     theme,
     sections: sections.length ? sections : fallback.sections,
   };
