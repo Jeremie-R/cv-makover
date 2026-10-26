@@ -164,7 +164,8 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "baseline",
-            gap: 12,
+            flexWrap: "wrap",
+            gap: "2px 12px",
           }}
         >
           <div style={{ fontSize: 13, fontWeight: 500, color: INK }}>
