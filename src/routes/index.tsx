@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { CvDocument } from "@/components/cv/CvDocument";
 import { ControlPanel } from "@/components/cv/ControlPanel";
 import { AiPanel } from "@/components/cv/AiPanel";
+import { ThemePanel } from "@/components/cv/ThemePanel";
 
 import { defaultCv, normalizeCv, type CvData } from "@/lib/cv-data";
 import { printCv } from "@/lib/cv-export";
@@ -177,6 +178,7 @@ function CvEditor() {
         </section>
         <aside className="print-hide w-full shrink-0 space-y-4 lg:w-[380px]">
           <AiPanel cv={cv} onChange={setCv} />
+          <ThemePanel cv={cv} onChange={setCv} />
           <p className="text-xs text-muted-foreground">
             Click any text on the page to edit it. Use the controls below to add,
             remove, reorder, and manage hidden keywords.
