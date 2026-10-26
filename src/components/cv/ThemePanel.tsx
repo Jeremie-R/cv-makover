@@ -173,6 +173,35 @@ function Slider({
   );
 }
 
+function OptionCard({
+  active,
+  onClick,
+  label,
+  hint,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "rounded-lg border p-2 text-left transition",
+        active ? "border-primary ring-2 ring-primary/30" : "border-border hover:border-foreground/40",
+      )}
+    >
+      <div className="rounded bg-background p-1.5">{children}</div>
+      <div className="mt-1.5 text-[11px] text-foreground">{label}</div>
+      {hint ? <div className="text-[10px] leading-tight text-muted-foreground">{hint}</div> : null}
+    </button>
+  );
+}
+
 function Label({ children }: { children: React.ReactNode }) {
   return (
     <div className="mb-2 mt-4 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
@@ -215,6 +244,90 @@ export function ThemePanel({ cv, onChange }: Props) {
             </div>
             <div className="mt-1 text-[10px] text-muted-foreground">{l.label}</div>
           </button>
+        ))}
+      </div>
+
+      {theme.layout === "sidebar" ? (
+        <label className="mt-3 flex items-center gap-2 text-[11px] text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={theme.sidebarSkills}
+            onChange={(e) => patch({ sidebarSkills: e.target.checked })}
+            className="accent-primary"
+          />
+          Show skills as tags in the sidebar
+        </label>
+      ) : null}
+
+      <Label>Job entries</Label>
+      <div className="grid grid-cols-2 gap-2">
+        {(
+          [
+            { id: "stacked", label: "Stacked", hint: "Title, then dates & bullets" },
+            { id: "split", label: "Two columns", hint: "Dates & company on the left" },
+          ] as const
+        ).map((o) => (
+          <OptionCard
+            key={o.id}
+            active={theme.entryStyle === o.id}
+            onClick={() => patch({ entryStyle: o.id })}
+            label={o.label}
+            hint={o.hint}
+          >
+            {o.id === "split" ? (
+              <div className="flex gap-1.5">
+                <div className="w-1/3 space-y-0.5">
+                  <div className="h-[3px] bg-foreground/50" />
+                  <div className="h-[2px] w-2/3 bg-muted-foreground/40" />
+                </div>
+                <div className="flex-1 space-y-0.5">
+                  <div className="h-[3px] w-3/4 bg-foreground/50" />
+                  <div className="h-[2px] bg-muted-foreground/40" />
+                  <div className="h-[2px] w-5/6 bg-muted-foreground/40" />
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-0.5">
+                <div className="flex justify-between">
+                  <div className="h-[3px] w-1/2 bg-foreground/50" />
+                  <div className="h-[2px] w-1/4 bg-muted-foreground/40" />
+                </div>
+                <div className="h-[2px] bg-muted-foreground/40" />
+                <div className="h-[2px] w-5/6 bg-muted-foreground/40" />
+              </div>
+            )}
+          </OptionCard>
+        ))}
+      </div>
+
+      <Label>Section style</Label>
+      <div className="grid grid-cols-3 gap-2">
+        {(
+          [
+            { id: "line", label: "Minimal" },
+            { id: "strong", label: "Strong rules" },
+            { id: "boxed", label: "Boxed" },
+          ] as const
+        ).map((o) => (
+          <OptionCard
+            key={o.id}
+            active={theme.sectionStyle === o.id}
+            onClick={() => patch({ sectionStyle: o.id })}
+            label={o.label}
+          >
+            {o.id === "boxed" ? (
+              <div className="space-y-1">
+                <div className="h-2 bg-foreground/70" />
+                <div className="h-3 border border-muted-foreground/40" />
+              </div>
+            ) : (
+              <div className="space-y-1">
+                <div className="h-[3px] w-1/2 bg-foreground/50" />
+                <div className={o.id === "strong" ? "h-[3px] bg-foreground/80" : "h-px bg-muted-foreground/40"} />
+                <div className="h-[2px] w-5/6 bg-muted-foreground/40" />
+              </div>
+            )}
+          </OptionCard>
         ))}
       </div>
 
