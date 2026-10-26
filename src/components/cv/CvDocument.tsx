@@ -400,6 +400,100 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
     }
   }
 
+  const layout = theme.layout ?? "classic";
+  const centered = layout === "centered";
+  const sidebar = layout === "sidebar";
+
+  const nameBlock = (
+    <div style={{ textAlign: centered ? "center" : "left", minWidth: 0 }}>
+      <Editable
+        value={cv.name}
+        editable={editable}
+        onChange={(v) => set((d) => void (d.name = v))}
+        className="outline-none"
+        style={{
+          fontSize: sidebar ? Math.min(theme.nameSize, 30) : theme.nameSize,
+          fontWeight: 300,
+          letterSpacing: "-0.01em",
+          lineHeight: 1.05,
+        }}
+      />
+      <Editable
+        value={cv.title}
+        editable={editable}
+        onChange={(v) => set((d) => void (d.title = v))}
+        className="outline-none"
+        style={{
+          fontSize: theme.titleSize,
+          fontWeight: 300,
+          letterSpacing: "0.02em",
+          color: MUTED,
+          marginTop: 4,
+        }}
+      />
+      <div
+        style={{
+          marginTop: 14,
+          height: 2,
+          width: 46,
+          background: ACCENT,
+          marginInline: centered ? "auto" : undefined,
+        }}
+      />
+      <div
+        style={{
+          marginTop: 14,
+          display: "flex",
+          flexWrap: "wrap",
+          flexDirection: sidebar ? "column" : "row",
+          alignItems: sidebar ? "flex-start" : "center",
+          justifyContent: centered ? "center" : "flex-start",
+          gap: sidebar ? 8 : "8px 14px",
+        }}
+      >
+        {cv.contact.map((c, i) => (
+          <ContactItem key={c.id} contact={c} index={i} />
+        ))}
+      </div>
+    </div>
+  );
+
+  const photoNode =
+    theme.photoSize > 0 && cv.photoUrl ? (
+      <img
+        src={/jeremie_(photo|cutout)/.test(cv.photoUrl) ? photo.url : cv.photoUrl}
+        alt={cv.name}
+        crossOrigin="anonymous"
+        style={{
+          width: theme.photoSize,
+          height: theme.photoSize,
+          borderRadius: `${theme.photoRadius}%`,
+          objectFit: "cover",
+          flexShrink: 0,
+        }}
+      />
+    ) : null;
+
+  const header = sidebar ? null : (
+    <div
+      style={{
+        background: BEIGE,
+        color: INK,
+        padding: "18mm 20mm 12mm",
+        display: "flex",
+        flexDirection: centered ? "column" : layout === "photoLeft" ? "row-reverse" : "row",
+        justifyContent: layout === "photoLeft" ? "flex-end" : "space-between",
+        alignItems: centered ? "center" : "flex-end",
+        gap: centered ? 16 : 28,
+        marginBottom: 6,
+      }}
+    >
+      {centered ? photoNode : null}
+      {nameBlock}
+      {centered ? null : photoNode}
+    </div>
+  );
+
   return (
     <div className="print-pages" style={{ display: "flex", flexDirection: "column", gap: 32 }}>
       {pages.map((page, pageIndex) => (
@@ -419,81 +513,43 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
             lineHeight: 1.5,
             boxShadow: "0 18px 50px -24px rgba(18,47,38,0.35)",
             overflow: "hidden",
+            display: sidebar ? "flex" : "block",
           }}
         >
-          {pageIndex === 0 ? (
+          {sidebar ? (
             <div
               style={{
+                width: "68mm",
+                flexShrink: 0,
                 background: BEIGE,
                 color: INK,
-                padding: "18mm 20mm 12mm",
+                padding: pageIndex === 0 ? "18mm 9mm" : 0,
                 display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-end",
+                flexDirection: "column",
                 gap: 20,
-                marginBottom: 6,
               }}
             >
-              <div>
-                <Editable
-                  value={cv.name}
-                  editable={editable}
-                  onChange={(v) => set((d) => void (d.name = v))}
-                  className="outline-none"
-                  style={{
-                    fontSize: theme.nameSize,
-                    fontWeight: 300,
-                    letterSpacing: "-0.01em",
-                    lineHeight: 1.05,
-                  }}
-                />
-                <Editable
-                  value={cv.title}
-                  editable={editable}
-                  onChange={(v) => set((d) => void (d.title = v))}
-                  className="outline-none"
-                  style={{
-                    fontSize: theme.titleSize,
-                    fontWeight: 300,
-                    letterSpacing: "0.02em",
-                    color: MUTED,
-                    marginTop: 2,
-                  }}
-                />
-                <div
-                  style={{ marginTop: 14, height: 2, width: 46, background: ACCENT }}
-                />
-                <div
-                  style={{
-                    marginTop: 14,
-                    display: "flex",
-                    flexWrap: "wrap",
-                    alignItems: "center",
-                    gap: "8px 14px",
-                  }}
-                >
-                  {cv.contact.map((c, i) => (
-                    <ContactItem key={c.id} contact={c} index={i} />
-                  ))}
-                </div>
-              </div>
-              {theme.photoSize > 0 && cv.photoUrl ? (
-              <img
-                src={/jeremie_(photo|cutout)/.test(cv.photoUrl) ? photo.url : cv.photoUrl}
-                alt={cv.name}
-                crossOrigin="anonymous"
-                style={{
-                  width: theme.photoSize,
-                  height: theme.photoSize,
-                  borderRadius: `${theme.photoRadius}%`,
-                  objectFit: "cover",
-                  flexShrink: 0,
-                }}
-              />
+              {pageIndex === 0 ? (
+                <>
+                  {photoNode}
+                  {nameBlock}
+                </>
               ) : null}
             </div>
+          ) : pageIndex === 0 ? (
+            header
           ) : null}
-          <div style={{ padding: pageIndex === 0 ? "6mm 20mm 18mm" : "26mm 20mm 18mm" }}>
+          <div
+            style={{
+              flex: 1,
+              minWidth: 0,
+              padding: sidebar
+                ? "12mm 12mm 18mm"
+                : pageIndex === 0
+                  ? "6mm 20mm 18mm"
+                  : "26mm 20mm 18mm",
+            }}
+          >
             {page.map((b) => (
               <div key={b.key}>{b.node}</div>
             ))}
