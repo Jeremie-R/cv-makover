@@ -12,6 +12,7 @@ const SCHEMA_DOC = `The CV object has this exact shape:
   "photoUrl": string,
   "theme": {
     "layout": "classic" | "photoLeft" | "centered" | "sidebar",
+    "entryStyle": "stacked" | "split", "sectionStyle": "line" | "strong" | "boxed", "sidebarSkills": boolean,
     "paper": hex, "headerBg": hex, "ink": hex, "body": hex, "muted": hex, "rule": hex,
     "accent": hex, "highlight": hex,
     "fontFamily": css font stack string, "baseFontSize": number (9-15), "nameSize": number (20-52),

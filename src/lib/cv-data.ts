@@ -30,8 +30,15 @@ export type Section =
 export type CvLayout = "classic" | "photoLeft" | "centered" | "sidebar";
 export const LAYOUTS: CvLayout[] = ["classic", "photoLeft", "centered", "sidebar"];
 
+export type EntryStyle = "stacked" | "split";
+export type SectionStyle = "line" | "strong" | "boxed";
+
 export type CvTheme = {
   layout: CvLayout;
+  entryStyle: EntryStyle;
+  sectionStyle: SectionStyle;
+  /** sidebar layout only: move skills into the sidebar */
+  sidebarSkills: boolean;
   /** page background */
   paper: string;
   /** header band background */
@@ -61,6 +68,9 @@ export type CvTheme = {
 
 export const DEFAULT_THEME: CvTheme = {
   layout: "classic",
+  entryStyle: "stacked",
+  sectionStyle: "line",
+  sidebarSkills: true,
   paper: "#FFFFFF",
   headerBg: "#F1F0EC",
   ink: "#122F26",
@@ -508,6 +518,11 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
     layout: (LAYOUTS as string[]).includes(str(t["layout"]))
       ? (str(t["layout"]) as CvLayout)
       : base.layout,
+    entryStyle: str(t["entryStyle"]) === "split" ? "split" : str(t["entryStyle"]) === "stacked" ? "stacked" : base.entryStyle,
+    sectionStyle: (["line", "strong", "boxed"] as string[]).includes(str(t["sectionStyle"]))
+      ? (str(t["sectionStyle"]) as SectionStyle)
+      : base.sectionStyle,
+    sidebarSkills: typeof t["sidebarSkills"] === "boolean" ? t["sidebarSkills"] : base.sidebarSkills,
     paper: str(t["paper"], base.paper),
     headerBg: str(t["headerBg"], base.headerBg),
     ink: str(t["ink"], base.ink),
