@@ -27,7 +27,11 @@ export type Section =
   | { id: string; kind: "testimonials"; title: string; items: Testimonial[] }
   | { id: string; kind: "skills"; title: string; rows: SkillRow[]; hidden: string };
 
+export type CvLayout = "classic" | "photoLeft" | "centered" | "sidebar";
+export const LAYOUTS: CvLayout[] = ["classic", "photoLeft", "centered", "sidebar"];
+
 export type CvTheme = {
+  layout: CvLayout;
   /** page background */
   paper: string;
   /** header band background */
@@ -56,6 +60,7 @@ export type CvTheme = {
 };
 
 export const DEFAULT_THEME: CvTheme = {
+  layout: "classic",
   paper: "#FFFFFF",
   headerBg: "#F1F0EC",
   ink: "#122F26",
@@ -500,6 +505,9 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
   const t = (raw["theme"] ?? {}) as Record<string, unknown>;
   const base = fallback.theme ?? DEFAULT_THEME;
   const theme: CvTheme = {
+    layout: (LAYOUTS as string[]).includes(str(t["layout"]))
+      ? (str(t["layout"]) as CvLayout)
+      : base.layout,
     paper: str(t["paper"], base.paper),
     headerBg: str(t["headerBg"], base.headerBg),
     ink: str(t["ink"], base.ink),
