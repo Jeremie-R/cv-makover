@@ -11,6 +11,7 @@ const SCHEMA_DOC = `The CV object has this exact shape:
   "contact": [{ "id": string, "label": string, "href": string, "icon": "globe"|"linkedin"|"mail"|"phone"|null, "variant": "text"|"link"|"pill" }],
   "photoUrl": string,
   "theme": {
+    "layout": "classic" | "photoLeft" | "centered" | "sidebar",
     "paper": hex, "headerBg": hex, "ink": hex, "body": hex, "muted": hex, "rule": hex,
     "accent": hex, "highlight": hex,
     "fontFamily": css font stack string, "baseFontSize": number (9-15), "nameSize": number (20-52),
