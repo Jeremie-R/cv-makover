@@ -9,11 +9,14 @@ import { ControlPanel } from "@/components/cv/ControlPanel";
 import { AiPanel } from "@/components/cv/AiPanel";
 import { ThemePanel } from "@/components/cv/ThemePanel";
 
-import { defaultCv, normalizeCv, type CvData } from "@/lib/cv-data";
+import { CvLibrary, type CvFile } from "@/components/cv/CvLibrary";
+import { FolderOpen } from "lucide-react";
+import { blankCv, defaultCv, normalizeCv, type CvData } from "@/lib/cv-data";
 import { printCv } from "@/lib/cv-export";
 import { supabase } from "@/integrations/supabase/client";
 
 const LOCAL_KEY = "cv-editor-draft";
+const CURRENT_KEY = "cv-editor-current-id";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -38,9 +41,35 @@ export const Route = createFileRoute("/")({
 function CvEditor() {
   const [cv, setCv] = useState<CvData>(defaultCv);
   const [email, setEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [files, setFiles] = useState<CvFile[]>([]);
+  const [currentId, setCurrentId] = useState<string | null>(null);
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const pageRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const refreshFiles = useCallback(async (uid: string) => {
+    const { data } = await supabase
+      .from("cvs")
+      .select("id,name,updated_at")
+      .eq("user_id", uid)
+      .order("updated_at", { ascending: false });
+    setFiles(data ?? []);
+    return data ?? [];
+  }, []);
+
+  const openCv = useCallback(async (id: string) => {
+    const { data: row, error } = await supabase.from("cvs").select("id,data").eq("id", id).maybeSingle();
+    if (error || !row) {
+      toast.error("Couldn't open that CV");
+      return;
+    }
+    setCv(normalizeCv(row.data));
+    setCurrentId(row.id);
+    localStorage.setItem(CURRENT_KEY, row.id);
+    setLibraryOpen(false);
+  }, []);
 
   // Load: cloud copy when signed in, otherwise the local draft.
   useEffect(() => {
@@ -58,40 +87,101 @@ function CvEditor() {
       const user = data.session?.user;
       if (!user || !active) return;
       setEmail(user.email ?? null);
-      const { data: row } = await supabase
-        .from("cvs")
-        .select("data")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      if (row?.data && active) setCv(normalizeCv(row.data));
+      setUserId(user.id);
+      const list = await refreshFiles(user.id);
+      if (!active || list.length === 0) return;
+      const preferred = localStorage.getItem(CURRENT_KEY);
+      const pick = list.find((f) => f.id === preferred) ?? list[0];
+      if (pick) await openCv(pick.id);
     })();
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshFiles, openCv]);
 
   useEffect(() => {
     localStorage.setItem(LOCAL_KEY, JSON.stringify(cv));
   }, [cv]);
 
+  const createFile = useCallback(
+    async (data: CvData, name: string) => {
+      if (!userId) return;
+      const { data: row, error } = await supabase
+        .from("cvs")
+        .insert({ user_id: userId, name, data: data as unknown as never })
+        .select("id")
+        .single();
+      if (error || !row) {
+        toast.error(error?.message ?? "Couldn't create CV");
+        return;
+      }
+      setCv(normalizeCv(data));
+      setCurrentId(row.id);
+      localStorage.setItem(CURRENT_KEY, row.id);
+      await refreshFiles(userId);
+      setLibraryOpen(false);
+      toast.success(`Created "${name}"`);
+    },
+    [userId, refreshFiles],
+  );
+
   const save = useCallback(async () => {
-    const { data } = await supabase.auth.getSession();
-    const user = data.session?.user;
-    if (!user) {
+    if (!userId) {
       toast.info("Saved locally. Sign in to keep it in the cloud.");
+      return;
+    }
+    if (!currentId) {
+      await createFile(cv, cv.name ? `${cv.name} CV` : "My CV");
       return;
     }
     setSaving(true);
     const { error } = await supabase
       .from("cvs")
-      .upsert(
-        { user_id: user.id, data: cv as unknown as never },
-        { onConflict: "user_id" },
-      );
+      .update({ data: cv as unknown as never })
+      .eq("id", currentId);
     setSaving(false);
     if (error) toast.error(error.message);
-    else toast.success("Saved to your account");
-  }, [cv]);
+    else {
+      toast.success("Saved to your account");
+      refreshFiles(userId);
+    }
+  }, [cv, userId, currentId, createFile, refreshFiles]);
+
+  const duplicate = useCallback(
+    async (id: string) => {
+      const { data: row } = await supabase.from("cvs").select("name,data").eq("id", id).maybeSingle();
+      if (!row) return;
+      const data = id === currentId ? cv : normalizeCv(row.data);
+      await createFile(data, `${row.name} (copy)`);
+    },
+    [cv, currentId, createFile],
+  );
+
+  const rename = useCallback(
+    async (id: string, name: string) => {
+      const { error } = await supabase.from("cvs").update({ name }).eq("id", id);
+      if (error) toast.error(error.message);
+      else if (userId) refreshFiles(userId);
+    },
+    [userId, refreshFiles],
+  );
+
+  const remove = useCallback(
+    async (id: string) => {
+      const { error } = await supabase.from("cvs").delete().eq("id", id);
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      if (!userId) return;
+      const list = await refreshFiles(userId);
+      if (id === currentId && list[0]) await openCv(list[0].id);
+      toast.success("CV deleted");
+    },
+    [userId, currentId, refreshFiles, openCv],
+  );
+
+  const currentName = files.find((f) => f.id === currentId)?.name;
 
   const download = useCallback(async () => {
     setExporting(true);
@@ -108,17 +198,33 @@ function CvEditor() {
   return (
     <div className="min-h-screen bg-background">
       <Toaster />
+      <CvLibrary
+        open={libraryOpen}
+        onOpenChange={setLibraryOpen}
+        files={files}
+        currentId={currentId}
+        onOpen={openCv}
+        onNew={() => createFile(blankCv(), "Untitled CV")}
+        onDuplicate={duplicate}
+        onRename={rename}
+        onDelete={remove}
+      />
       <header className="print-hide sticky top-0 z-20 border-b border-border/70 bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-5 py-3">
           <div>
             <h1 className="text-sm font-medium uppercase tracking-[0.18em] text-foreground">
-              CV Editor
+              CV Editor{currentName ? ` · ${currentName}` : ""}
             </h1>
             <p className="text-xs text-muted-foreground">
               {email ? `Signed in as ${email}` : "Working from a local draft"}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {email && (
+              <Button variant="outline" size="sm" onClick={() => setLibraryOpen(true)}>
+                <FolderOpen className="mr-1.5 h-3.5 w-3.5" /> My CVs ({files.length})
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="sm"
@@ -136,6 +242,9 @@ function CvEditor() {
                 onClick={async () => {
                   await supabase.auth.signOut();
                   setEmail(null);
+                  setUserId(null);
+                  setFiles([]);
+                  setCurrentId(null);
                   toast.success("Signed out");
                 }}
               >
