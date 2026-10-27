@@ -198,17 +198,33 @@ function CvEditor() {
   return (
     <div className="min-h-screen bg-background">
       <Toaster />
+      <CvLibrary
+        open={libraryOpen}
+        onOpenChange={setLibraryOpen}
+        files={files}
+        currentId={currentId}
+        onOpen={openCv}
+        onNew={() => createFile(blankCv(), "Untitled CV")}
+        onDuplicate={duplicate}
+        onRename={rename}
+        onDelete={remove}
+      />
       <header className="print-hide sticky top-0 z-20 border-b border-border/70 bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-5 py-3">
           <div>
             <h1 className="text-sm font-medium uppercase tracking-[0.18em] text-foreground">
-              CV Editor
+              CV Editor{currentName ? ` · ${currentName}` : ""}
             </h1>
             <p className="text-xs text-muted-foreground">
               {email ? `Signed in as ${email}` : "Working from a local draft"}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {email && (
+              <Button variant="outline" size="sm" onClick={() => setLibraryOpen(true)}>
+                <FolderOpen className="mr-1.5 h-3.5 w-3.5" /> My CVs ({files.length})
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="sm"
@@ -226,6 +242,9 @@ function CvEditor() {
                 onClick={async () => {
                   await supabase.auth.signOut();
                   setEmail(null);
+                  setUserId(null);
+                  setFiles([]);
+                  setCurrentId(null);
                   toast.success("Signed out");
                 }}
               >
