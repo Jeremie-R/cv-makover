@@ -550,3 +550,32 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
     sections: sections.length ? sections : fallback.sections,
   };
 }
+
+/** A fresh CV with the default structure but no personal content. */
+export function blankCv(): CvData {
+  return {
+    name: "Your Name",
+    title: "Your job title",
+    contact: [
+      { id: newId(), label: "you@email.com", href: "mailto:you@email.com", icon: "mail", variant: "link" },
+    ],
+    photoUrl: "",
+    theme: { ...DEFAULT_THEME },
+    sections: [
+      { id: newId(), kind: "summary", title: "Summary", text: "A short introduction about you.", hidden: "" },
+      {
+        id: newId(),
+        kind: "entries",
+        title: "Professional Experience",
+        entries: [{ id: newId(), title: "Job title", org: "Company", meta: "City · 2024 – Present", bullets: ["What you achieved."], hidden: "" }],
+      },
+      {
+        id: newId(),
+        kind: "entries",
+        title: "Education",
+        entries: [{ id: newId(), title: "Degree", org: "School", meta: "Year", bullets: [], hidden: "" }],
+      },
+      { id: newId(), kind: "skills", title: "Skills", rows: [{ id: newId(), label: "Skills", list: "Skill one, Skill two" }], hidden: "" },
+    ],
+  };
+}
