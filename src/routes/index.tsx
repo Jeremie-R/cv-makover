@@ -92,7 +92,7 @@ function CvEditor() {
       if (!active || list.length === 0) return;
       const preferred = localStorage.getItem(CURRENT_KEY);
       const pick = list.find((f) => f.id === preferred) ?? list[0];
-      await openCv(pick.id);
+      if (pick) await openCv(pick.id);
     })();
     return () => {
       active = false;
