@@ -11,7 +11,48 @@ type Props = {
   pageRefs: React.MutableRefObject<(HTMLDivElement | null)[]>;
 };
 
-type Block = { key: string; node: React.ReactNode };
+type Block = {
+  key: string;
+  node: React.ReactNode;
+  /** Manual page break requested before this block. */
+  breakBefore?: boolean | undefined;
+  /** Manual blank space (px) before this block. */
+  space?: number | undefined;
+  /** Section titles stay on the same page as the block after them. */
+  keepWithNext?: boolean;
+};
+
+const MM = 96 / 25.4;
+
+/** Greedy pagination: returns the page index for every block. */
+export function paginate(
+  blocks: Pick<Block, "breakBefore" | "keepWithNext">[],
+  heights: number[],
+  available: (page: number) => number,
+): number[] {
+  const out: number[] = [];
+  let page = 0;
+  let used = 0;
+  blocks.forEach((b, i) => {
+    const h = heights[i] ?? 0;
+    const prevKeep = i > 0 && blocks[i - 1]!.keepWithNext && out[i - 1] === page;
+    const overflow = used > 0 && used + h > available(page) - 2;
+    if ((b.breakBefore && used > 0) || overflow) {
+      // Pull a dangling section title along, unless it is alone at the top of a page.
+      const titleH = prevKeep ? (heights[i - 1] ?? 0) : 0;
+      const titleAlone = prevKeep && used - titleH <= 0;
+      page++;
+      used = 0;
+      if (prevKeep && !titleAlone) {
+        out[i - 1] = page;
+        used = titleH;
+      }
+    }
+    out.push(page);
+    used += h;
+  });
+  return out;
+}
 
 export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
   const theme = { ...DEFAULT_THEME, ...(cv.theme ?? {}) };
@@ -323,13 +364,18 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
 
   /* ---------- blocks in document order, split at explicit page breaks ---------- */
 
-  const pages: Block[][] = [[]];
-  const push = (b: Block) => pages[pages.length - 1]!.push(b);
-  const breakPage = () => pages.push([]);
+  const blocks: Block[] = [];
+  const push = (b: Block) => blocks.push(b);
 
   for (const section of cv.sections) {
     if (section.kind === "skills" && skillsInSidebar) continue;
-    push({ key: `${section.id}-head`, node: <SectionTitle section={section} /> });
+    push({
+      key: `${section.id}-head`,
+      node: <SectionTitle section={section} />,
+      breakBefore: section.pageBreak,
+      space: section.spaceBefore,
+      keepWithNext: true,
+    });
 
     if (section.kind === "summary") {
       push({
@@ -355,9 +401,10 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
 
     if (section.kind === "entries") {
       for (const entry of section.entries) {
-        if (entry.pageBreak) breakPage();
         push({
           key: entry.id,
+          breakBefore: entry.pageBreak,
+          space: entry.spaceBefore,
           node: <EntryBlock entry={entry} sectionId={section.id} />,
         });
       }
@@ -639,6 +686,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
       style={{
         background: BEIGE,
         color: INK,
+        flexShrink: 0,
         padding: `${theme.pageMargin * 0.9}mm ${theme.pageMargin}mm 12mm`,
         display: "flex",
         flexDirection: centered ? "column" : layout === "photoLeft" ? "row-reverse" : "row",
@@ -654,8 +702,56 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
     </div>
   );
 
+  const contentPad = (pageIndex: number): [number, number, number, number] =>
+    sidebar
+      ? [12, theme.pageMargin * 0.6, theme.pageMargin * 0.9, theme.pageMargin * 0.6]
+      : pageIndex === 0
+        ? [6, theme.pageMargin, theme.pageMargin * 0.9, theme.pageMargin]
+        : [theme.pageMargin * 1.3, theme.pageMargin, theme.pageMargin * 0.9, theme.pageMargin];
+
+  const firstContentRef = React.useRef<HTMLDivElement | null>(null);
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const [assign, setAssign] = React.useState<number[]>([]);
+  const [measureTick, setMeasureTick] = React.useState(0);
+
+  React.useEffect(() => {
+    document.fonts?.ready.then(() => setMeasureTick((t) => t + 1)).catch(() => {});
+  }, []);
+
+  React.useLayoutEffect(() => {
+    const root = rootRef.current;
+    const first = firstContentRef.current;
+    if (!root || !first) return;
+    const heights = blocks.map((b) => {
+      const el = root.querySelector<HTMLElement>(`[data-block="${CSS.escape(b.key)}"]`);
+      return el ? el.offsetHeight : 0;
+    });
+    const pageH = 297 * MM;
+    const firstAvail = first.clientHeight - contentPad(0)[0] * MM - contentPad(0)[2] * MM;
+    const restAvail = pageH - contentPad(1)[0] * MM - contentPad(1)[2] * MM;
+    const next = paginate(blocks, heights, (p) => (p === 0 ? firstAvail : restAvail));
+    if (next.length !== assign.length || next.some((v, i) => v !== assign[i])) setAssign(next);
+  });
+  void measureTick;
+
+  const pages: Block[][] = [];
+  if (assign.length === blocks.length) {
+    blocks.forEach((b, i) => {
+      const p = assign[i]!;
+      (pages[p] ??= []).push(b);
+    });
+  } else {
+    // Before measuring: only manual breaks.
+    pages.push([]);
+    blocks.forEach((b, i) => {
+      if (b.breakBefore && i > 0 && pages[pages.length - 1]!.length) pages.push([]);
+      pages[pages.length - 1]!.push(b);
+    });
+  }
+  for (let i = 0; i < pages.length; i++) pages[i] ??= [];
+
   return (
-    <div className="print-pages" style={{ display: "flex", flexDirection: "column", gap: 32 }}>
+    <div ref={rootRef} className="print-pages" style={{ display: "flex", flexDirection: "column", gap: 32 }}>
       {pages.map((page, pageIndex) => (
         <div
           key={pageIndex}
@@ -677,7 +773,8 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
             lineHeight: 1.5,
             boxShadow: "0 18px 50px -24px rgba(18,47,38,0.35)",
             overflow: "hidden",
-            display: sidebar ? "flex" : "block",
+            display: "flex",
+            flexDirection: sidebar ? "row" : "column",
           }}
         >
           {sidebar ? (
@@ -705,18 +802,25 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
             header
           ) : null}
           <div
+            ref={pageIndex === 0 ? firstContentRef : undefined}
             style={{
               flex: 1,
               minWidth: 0,
-              padding: sidebar
-                ? `12mm ${theme.pageMargin * 0.6}mm ${theme.pageMargin * 0.9}mm`
-                : pageIndex === 0
-                  ? `6mm ${theme.pageMargin}mm ${theme.pageMargin * 0.9}mm`
-                  : `${theme.pageMargin * 1.3}mm ${theme.pageMargin}mm ${theme.pageMargin * 0.9}mm`,
+              minHeight: 0,
+              overflow: "hidden",
+              padding: contentPad(pageIndex)
+                .map((v) => `${v}mm`)
+                .join(" "),
             }}
           >
             {page.map((b) => (
-              <div key={b.key}>{b.node}</div>
+              <div
+                key={b.key}
+                data-block={b.key}
+                style={{ display: "flow-root", paddingTop: b.space || 0 }}
+              >
+                {b.node}
+              </div>
             ))}
           </div>
         </div>
