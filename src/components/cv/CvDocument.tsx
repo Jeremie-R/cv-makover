@@ -665,7 +665,11 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
           data-cv-page={pageIndex}
           style={{
             width: "210mm",
+            height: "297mm",
             minHeight: "297mm",
+            maxHeight: "297mm",
+            boxSizing: "border-box",
+            flexShrink: 0,
             background: PAPER,
             color: BODY,
             fontFamily: theme.fontFamily,
