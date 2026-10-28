@@ -16,16 +16,22 @@ export type Entry = {
   bullets: string[];
   hidden: string;
   pageBreak?: boolean;
+  /** Extra blank space (px) inserted before this entry. */
+  spaceBefore?: number;
 };
 
 export type Testimonial = { id: string; quote: string; author: string };
 export type SkillRow = { id: string; label: string; list: string };
 
-export type Section =
+/** Manual layout controls shared by every section. */
+export type SectionFlow = { pageBreak?: boolean; spaceBefore?: number };
+
+export type Section = SectionFlow & (
   | { id: string; kind: "summary"; title: string; text: string; hidden: string }
   | { id: string; kind: "entries"; title: string; entries: Entry[] }
   | { id: string; kind: "testimonials"; title: string; items: Testimonial[] }
-  | { id: string; kind: "skills"; title: string; rows: SkillRow[]; hidden: string };
+  | { id: string; kind: "skills"; title: string; rows: SkillRow[]; hidden: string }
+);
 
 export type CvLayout = "classic" | "photoLeft" | "centered" | "sidebar";
 export const LAYOUTS: CvLayout[] = ["classic", "photoLeft", "centered", "sidebar"];
@@ -472,7 +478,13 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
   const sections = (Array.isArray(raw["sections"]) ? raw["sections"] : [])
     .map((s): Section | null => {
       const sec = (s ?? {}) as Record<string, unknown>;
-      const base = { id: str(sec["id"]) || newId(), title: str(sec["title"], "Section") };
+      const sp = Number(sec["spaceBefore"]);
+      const base = {
+        id: str(sec["id"]) || newId(),
+        title: str(sec["title"], "Section"),
+        pageBreak: sec["pageBreak"] === true,
+        spaceBefore: Number.isFinite(sp) ? Math.max(0, Math.min(400, sp)) : 0,
+      };
       switch (str(sec["kind"])) {
         case "summary":
           return { ...base, kind: "summary", text: str(sec["text"]), hidden: str(sec["hidden"]) };
@@ -490,6 +502,9 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
                 bullets: strList(en["bullets"]),
                 hidden: str(en["hidden"]),
                 pageBreak: en["pageBreak"] === true,
+                spaceBefore: Number.isFinite(Number(en["spaceBefore"]))
+                  ? Math.max(0, Math.min(400, Number(en["spaceBefore"])))
+                  : 0,
               };
             }),
           };
