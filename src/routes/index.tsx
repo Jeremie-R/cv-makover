@@ -277,7 +277,7 @@ function CvEditor() {
         </div>
       </header>
 
-      <main className="print-root mx-auto flex max-w-[1600px] flex-col-reverse gap-8 px-5 py-8 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-8 lg:overflow-hidden lg:pb-6">
+      <main className="print-root mx-auto flex w-full max-w-[1600px] flex-col-reverse gap-8 px-5 py-8 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-8 lg:overflow-hidden lg:pb-6">
         <section className="print-root min-w-0 flex-1 rounded-3xl bg-preview-bg p-6 shadow-xl lg:h-full lg:overflow-y-auto lg:p-10">
           <div className="print-root overflow-x-auto pb-4">
             <div className="print-scale origin-top-left scale-[0.62] sm:scale-75 lg:scale-90 xl:scale-100">

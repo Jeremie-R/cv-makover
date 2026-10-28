@@ -6,6 +6,8 @@ export type Contact = {
   href: string;
   icon?: "globe" | "linkedin" | "mail" | "phone" | null;
   variant: "text" | "link" | "pill";
+  /** Force this item to start on a new line in the header. */
+  breakBefore?: boolean;
 };
 
 export type Entry = {
@@ -437,6 +439,7 @@ export function normalizeCv(data: unknown): CvData {
       href: c.href ?? "",
       icon: c.icon ?? null,
       variant: c.variant ?? (c.href ? "link" : "text"),
+      breakBefore: !!c.breakBefore,
     })),
   ];
   cv.contact = migrated.length > 0 ? migrated : defaultCv.contact;
@@ -471,6 +474,7 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
             variant: (["text", "link", "pill"].includes(variant)
               ? variant
               : "text") as Contact["variant"],
+            breakBefore: c["breakBefore"] === true,
           };
         })
     : [];
