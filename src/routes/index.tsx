@@ -196,7 +196,7 @@ function CvEditor() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex min-h-screen flex-col bg-background lg:h-screen lg:overflow-hidden">
       <Toaster />
       <CvLibrary
         open={libraryOpen}
@@ -209,7 +209,7 @@ function CvEditor() {
         onRename={rename}
         onDelete={remove}
       />
-      <header className="print-hide sticky top-0 z-20 border-b border-border/70 bg-background/85 backdrop-blur">
+      <header className="print-hide sticky top-0 z-20 shrink-0 border-b border-border/70 bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-5 py-3">
           <div>
             <h1 className="text-sm font-medium uppercase tracking-[0.18em] text-foreground">
@@ -277,15 +277,16 @@ function CvEditor() {
         </div>
       </header>
 
-      <main className="print-root mx-auto flex max-w-[1600px] flex-col-reverse gap-8 px-5 py-8 lg:flex-row">
-        <section className="print-root min-w-0 flex-1 rounded-3xl bg-preview-bg p-6 shadow-xl lg:p-10">
+      <main className="print-root mx-auto flex max-w-[1600px] flex-col-reverse gap-8 px-5 py-8 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-8 lg:overflow-hidden lg:pb-6">
+        <section className="print-root min-w-0 flex-1 rounded-3xl bg-preview-bg p-6 shadow-xl lg:h-full lg:overflow-y-auto lg:p-10">
           <div className="print-root overflow-x-auto pb-4">
             <div className="print-scale origin-top-left scale-[0.62] sm:scale-75 lg:scale-90 xl:scale-100">
               <CvDocument cv={cv} editable onChange={setCv} pageRefs={pageRefs} />
             </div>
           </div>
         </section>
-        <aside className="print-hide w-full shrink-0 space-y-4 lg:w-[380px]">
+        <aside className="print-hide w-full shrink-0 space-y-4 lg:h-full lg:w-[380px] lg:overflow-y-auto lg:pr-1.5">
+
           <AiPanel cv={cv} onChange={setCv} />
           <ThemePanel cv={cv} onChange={setCv} />
           <p className="text-xs text-muted-foreground">
