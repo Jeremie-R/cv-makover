@@ -186,6 +186,21 @@ export function ControlPanel({ cv, onChange }: Props) {
                         placeholder="https://… or mailto:…"
                         className="h-8 text-sm"
                       />
+                      {i > 0 && (
+                        <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <input
+                            type="checkbox"
+                            checked={!!c.breakBefore}
+                            onChange={(e) =>
+                              edit((d) => {
+                                const item = d.contact[i];
+                                if (item) item.breakBefore = e.target.checked;
+                              })
+                            }
+                          />
+                          Start on a new line
+                        </label>
+                      )}
                       <div className="grid grid-cols-2 gap-2">
                         <div>
                           <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">

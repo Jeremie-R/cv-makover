@@ -659,7 +659,12 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
         }}
       >
         {cv.contact.map((c, i) => (
-          <ContactItem key={c.id} contact={c} index={i} />
+          <React.Fragment key={c.id}>
+            {c.breakBefore && i > 0 && !sidebar ? (
+              <div aria-hidden style={{ flexBasis: "100%", height: 0 }} />
+            ) : null}
+            <ContactItem contact={c} index={i} />
+          </React.Fragment>
         ))}
       </div>
     </div>
