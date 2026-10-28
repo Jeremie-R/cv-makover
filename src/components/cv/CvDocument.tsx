@@ -686,6 +686,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
       style={{
         background: BEIGE,
         color: INK,
+        flexShrink: 0,
         padding: `${theme.pageMargin * 0.9}mm ${theme.pageMargin}mm 12mm`,
         display: "flex",
         flexDirection: centered ? "column" : layout === "photoLeft" ? "row-reverse" : "row",
