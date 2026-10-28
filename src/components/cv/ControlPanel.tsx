@@ -338,6 +338,10 @@ export function ControlPanel({ cv, onChange }: Props) {
             ) : null}
           </div>
         </div>
+        <PhotoSizeWarning
+          url={cv.photoUrl}
+          onCompress={(url) => edit((d) => void (d.photoUrl = url))}
+        />
       </div>
 
       {/* ---------- Sections ---------- */}
