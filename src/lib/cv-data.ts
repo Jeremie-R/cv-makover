@@ -60,6 +60,10 @@ export type CvTheme = {
   nameSize: number;
   titleSize: number;
   sectionGap: number;
+  /** px between job / education entries */
+  jobGap: number;
+  /** mm of page margin around the content */
+  pageMargin: number;
   photoSize: number;
   /** 0-50, where 50 = circle */
   photoRadius: number;
@@ -84,6 +88,8 @@ export const DEFAULT_THEME: CvTheme = {
   nameSize: 34,
   titleSize: 15,
   sectionGap: 28,
+  jobGap: 15,
+  pageMargin: 20,
   photoSize: 132,
   photoRadius: 50,
   uppercaseTitles: true,
@@ -536,6 +542,8 @@ export function sanitizeCv(input: unknown, fallback: CvData = defaultCv): CvData
     nameSize: Math.min(52, Math.max(20, num(t["nameSize"], base.nameSize))),
     titleSize: Math.min(24, Math.max(10, num(t["titleSize"], base.titleSize))),
     sectionGap: Math.min(56, Math.max(10, num(t["sectionGap"], base.sectionGap))),
+    jobGap: Math.min(40, Math.max(4, num(t["jobGap"], base.jobGap))),
+    pageMargin: Math.min(30, Math.max(8, num(t["pageMargin"], base.pageMargin))),
     photoSize: Math.min(220, Math.max(48, num(t["photoSize"], base.photoSize) || base.photoSize)),
     photoRadius: Math.min(50, Math.max(0, num(t["photoRadius"], base.photoRadius))),
     uppercaseTitles: typeof t["uppercaseTitles"] === "boolean" ? t["uppercaseTitles"] : base.uppercaseTitles,
