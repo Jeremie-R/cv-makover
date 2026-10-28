@@ -7,6 +7,7 @@ import {
   Plus,
   Trash2,
   Scissors,
+  MoveVertical,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -107,6 +108,12 @@ const HiddenBox = ({
     </div>
   );
 };
+
+const SPACE_STEPS = [0, 12, 24, 48, 96];
+function nextSpace(v: number | undefined) {
+  const i = SPACE_STEPS.indexOf(v ?? 0);
+  return SPACE_STEPS[(i + 1) % SPACE_STEPS.length]!;
+}
 
 export function ControlPanel({ cv, onChange }: Props) {
   const edit = (fn: (draft: CvData) => void) => {
@@ -346,6 +353,28 @@ export function ControlPanel({ cv, onChange }: Props) {
                 <ChevronDown className="h-3.5 w-3.5" />
               </IconBtn>
               <IconBtn
+                label={section.pageBreak ? "Remove page break" : "Start this section on a new page"}
+                onClick={() =>
+                  edit((d) => {
+                    const s = sectionAt(d, section.id);
+                    s.pageBreak = !s.pageBreak;
+                  })
+                }
+              >
+                <Scissors className={`h-3.5 w-3.5 ${section.pageBreak ? "text-foreground" : ""}`} />
+              </IconBtn>
+              <IconBtn
+                label={`Space above: ${section.spaceBefore ?? 0}px (click to change)`}
+                onClick={() =>
+                  edit((d) => {
+                    const s = sectionAt(d, section.id);
+                    s.spaceBefore = nextSpace(s.spaceBefore);
+                  })
+                }
+              >
+                <MoveVertical className={`h-3.5 w-3.5 ${section.spaceBefore ? "text-foreground" : ""}`} />
+              </IconBtn>
+              <IconBtn
                 label="Remove section"
                 onClick={() => {
                   if (!window.confirm(`Remove the "${section.title}" section?`)) return;
@@ -469,6 +498,22 @@ export function ControlPanel({ cv, onChange }: Props) {
                       >
                         <Scissors
                           className={`h-3.5 w-3.5 ${entry.pageBreak ? "text-foreground" : ""}`}
+                        />
+                      </IconBtn>
+                      <IconBtn
+                        label={`Space above: ${entry.spaceBefore ?? 0}px (click to change)`}
+                        onClick={() =>
+                          edit((d) => {
+                            const s = sectionAt(d, section.id);
+                            if (s.kind === "entries") {
+                              const e = s.entries[ei]!;
+                              e.spaceBefore = nextSpace(e.spaceBefore);
+                            }
+                          })
+                        }
+                      >
+                        <MoveVertical
+                          className={`h-3.5 w-3.5 ${entry.spaceBefore ? "text-foreground" : ""}`}
                         />
                       </IconBtn>
                       <IconBtn

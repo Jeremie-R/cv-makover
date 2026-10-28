@@ -15,9 +15,9 @@ type Block = {
   key: string;
   node: React.ReactNode;
   /** Manual page break requested before this block. */
-  breakBefore?: boolean;
+  breakBefore?: boolean | undefined;
   /** Manual blank space (px) before this block. */
-  space?: number;
+  space?: number | undefined;
   /** Section titles stay on the same page as the block after them. */
   keepWithNext?: boolean;
 };
