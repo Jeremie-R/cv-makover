@@ -345,6 +345,17 @@ export function ControlPanel({ cv, onChange }: Props) {
               >
                 <ChevronDown className="h-3.5 w-3.5" />
               </IconBtn>
+              <IconBtn
+                label="Remove section"
+                onClick={() => {
+                  if (!window.confirm(`Remove the "${section.title}" section?`)) return;
+                  edit((d) => {
+                    d.sections = d.sections.filter((s) => s.id !== section.id);
+                  });
+                }}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </IconBtn>
             </div>
           </div>
 
@@ -791,6 +802,35 @@ export function ControlPanel({ cv, onChange }: Props) {
           ) : null}
         </div>
       ))}
+      <div className="rounded-2xl border border-dashed border-border bg-card p-4">
+        <p className="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+          Add a section
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {SECTION_TEMPLATES.map((t) => (
+            <Button
+              key={t.label}
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                edit((d) => {
+                  d.sections.push(t.make());
+                })
+              }
+            >
+              <Plus className="mr-1 h-3.5 w-3.5" /> {t.label}
+            </Button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
+
+const SECTION_TEMPLATES: { label: string; make: () => Section }[] = [
+  { label: "Text / Summary", make: () => ({ id: newId(), kind: "summary", title: "About", text: "Write something here.", hidden: "" }) },
+  { label: "Experience", make: () => ({ id: newId(), kind: "entries", title: "Experience", entries: [{ id: newId(), title: "Job title", org: "Company", meta: "City · 2024 – Present", bullets: ["What you achieved."], hidden: "" }] }) },
+  { label: "Education", make: () => ({ id: newId(), kind: "entries", title: "Education", entries: [{ id: newId(), title: "Degree", org: "School", meta: "Year", bullets: [], hidden: "" }] }) },
+  { label: "Testimonials", make: () => ({ id: newId(), kind: "testimonials", title: "Testimonials", items: [{ id: newId(), quote: "A kind word about your work.", author: "Name, Role" }] }) },
+  { label: "Skills", make: () => ({ id: newId(), kind: "skills", title: "Skills", rows: [{ id: newId(), label: "Skills", list: "Skill one, Skill two" }], hidden: "" }) },
+];
