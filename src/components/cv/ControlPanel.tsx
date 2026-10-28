@@ -338,6 +338,10 @@ export function ControlPanel({ cv, onChange }: Props) {
             ) : null}
           </div>
         </div>
+        <PhotoSizeWarning
+          url={cv.photoUrl}
+          onCompress={(url) => edit((d) => void (d.photoUrl = url))}
+        />
       </div>
 
       {/* ---------- Sections ---------- */}
@@ -894,3 +898,58 @@ const SECTION_TEMPLATES: { label: string; make: () => Section }[] = [
   { label: "Testimonials", make: () => ({ id: newId(), kind: "testimonials", title: "Testimonials", items: [{ id: newId(), quote: "A kind word about your work.", author: "Name, Role" }] }) },
   { label: "Skills", make: () => ({ id: newId(), kind: "skills", title: "Skills", rows: [{ id: newId(), label: "Skills", list: "Skill one, Skill two" }], hidden: "" }) },
 ];
+
+const PHOTO_LIMIT = 300 * 1024;
+
+function dataUrlBytes(url: string) {
+  if (!url.startsWith("data:")) return 0;
+  return Math.floor(((url.length - url.indexOf(",") - 1) * 3) / 4);
+}
+
+async function compressImage(url: string, maxSide = 600, quality = 0.82): Promise<string> {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(img.naturalWidth * scale);
+  canvas.height = Math.round(img.naturalHeight * scale);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return url;
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const webp = canvas.toDataURL("image/webp", quality);
+  return webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", quality);
+}
+
+function PhotoSizeWarning({ url, onCompress }: { url: string; onCompress: (u: string) => void }) {
+  const [busy, setBusy] = React.useState(false);
+  const bytes = dataUrlBytes(url);
+  if (bytes <= PHOTO_LIMIT) return null;
+  const kb = Math.round(bytes / 1024);
+  return (
+    <div className="mt-3 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-foreground">
+      <p>
+        This photo is large ({kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`}) and will make
+        your CV file heavy.
+      </p>
+      <Button
+        size="sm"
+        variant="secondary"
+        className="mt-2"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            let out = await compressImage(url);
+            if (dataUrlBytes(out) > PHOTO_LIMIT) out = await compressImage(out, 400, 0.7);
+            onCompress(out);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {busy ? "Compressing…" : "Compress photo"}
+      </Button>
+    </div>
+  );
+}
