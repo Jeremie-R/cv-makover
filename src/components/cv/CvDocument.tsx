@@ -31,7 +31,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
   const split = theme.entryStyle === "split";
   const skillsInSidebar = sidebar && theme.sidebarSkills;
   const itemBox: React.CSSProperties = boxed
-    ? { border: `1px solid ${RULE}`, padding: "12px 14px", marginBottom: 10 }
+    ? { border: `1px solid ${RULE}`, padding: "12px 14px", marginBottom: Math.round(theme.jobGap * 0.66) }
     : {};
 
   const set = (fn: (draft: CvData) => void) => {
@@ -232,7 +232,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
             display: "grid",
             gridTemplateColumns: sidebar ? "30mm 1fr" : "38mm 1fr",
             gap: 16,
-            marginBottom: 15,
+            marginBottom: theme.jobGap,
             ...itemBox,
             ...(strong && !boxed ? { borderTop: `1px solid ${RULE}`, paddingTop: 10 } : {}),
           }}
@@ -253,7 +253,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
     }
 
     return (
-      <div style={{ marginBottom: 15, ...itemBox }}>
+      <div style={{ marginBottom: theme.jobGap, ...itemBox }}>
         <div
           style={{
             display: "flex",
@@ -639,7 +639,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
       style={{
         background: BEIGE,
         color: INK,
-        padding: "18mm 20mm 12mm",
+        padding: `${theme.pageMargin * 0.9}mm ${theme.pageMargin}mm 12mm`,
         display: "flex",
         flexDirection: centered ? "column" : layout === "photoLeft" ? "row-reverse" : "row",
         justifyContent: layout === "photoLeft" ? "flex-end" : "space-between",
@@ -683,7 +683,7 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
                 flexShrink: 0,
                 background: BEIGE,
                 color: INK,
-                padding: pageIndex === 0 ? "18mm 9mm" : 0,
+                padding: pageIndex === 0 ? `${theme.pageMargin * 0.9}mm 9mm` : 0,
                 display: "flex",
                 flexDirection: "column",
                 gap: 20,
@@ -705,10 +705,10 @@ export function CvDocument({ cv, editable, onChange, pageRefs }: Props) {
               flex: 1,
               minWidth: 0,
               padding: sidebar
-                ? "12mm 12mm 18mm"
+                ? `12mm ${theme.pageMargin * 0.6}mm ${theme.pageMargin * 0.9}mm`
                 : pageIndex === 0
-                  ? "6mm 20mm 18mm"
-                  : "26mm 20mm 18mm",
+                  ? `6mm ${theme.pageMargin}mm ${theme.pageMargin * 0.9}mm`
+                  : `${theme.pageMargin * 1.3}mm ${theme.pageMargin}mm ${theme.pageMargin * 0.9}mm`,
             }}
           >
             {page.map((b) => (

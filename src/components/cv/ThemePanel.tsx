@@ -64,6 +64,12 @@ const PALETTES: { name: string; colors: Palette }[] = [
   },
 ];
 
+const DENSITY = [
+  { name: "Compact", v: { sectionGap: 16, jobGap: 8, pageMargin: 12, baseFontSize: 11.5 } },
+  { name: "Normal", v: { sectionGap: DEFAULT_THEME.sectionGap, jobGap: DEFAULT_THEME.jobGap, pageMargin: DEFAULT_THEME.pageMargin, baseFontSize: DEFAULT_THEME.baseFontSize } },
+  { name: "Airy", v: { sectionGap: 40, jobGap: 22, pageMargin: 24, baseFontSize: 12.5 } },
+];
+
 const COLOR_FIELDS: { key: keyof Palette; label: string }[] = [
   { key: "paper", label: "Page" },
   { key: "headerBg", label: "Header" },
@@ -259,6 +265,26 @@ export function ThemePanel({ cv, onChange }: Props) {
         </label>
       ) : null}
 
+      <Label>Density</Label>
+      <div className="grid grid-cols-3 gap-2">
+        {DENSITY.map((d) => {
+          const active = theme.sectionGap === d.v.sectionGap && theme.jobGap === d.v.jobGap && theme.pageMargin === d.v.pageMargin;
+          return (
+            <button
+              key={d.name}
+              type="button"
+              onClick={() => patch(d.v)}
+              className={cn(
+                "rounded-lg border px-2 py-1.5 text-[11px] transition",
+                active ? "border-primary bg-accent text-foreground" : "border-border text-muted-foreground hover:border-foreground/40",
+              )}
+            >
+              {d.name}
+            </button>
+          );
+        })}
+      </div>
+
       <Label>Job entries</Label>
       <div className="grid grid-cols-2 gap-2">
         {(
@@ -399,6 +425,8 @@ export function ThemePanel({ cv, onChange }: Props) {
           <Slider label="Body size" value={theme.baseFontSize} min={9} max={15} step={0.5} onChange={(v) => patch({ baseFontSize: v })} />
           <Slider label="Name size" value={theme.nameSize} min={20} max={52} onChange={(v) => patch({ nameSize: v })} />
           <Slider label="Job title size" value={theme.titleSize} min={10} max={24} onChange={(v) => patch({ titleSize: v })} />
+          <Slider label="Space between jobs" value={theme.jobGap} min={4} max={40} onChange={(v) => patch({ jobGap: v })} />
+          <Slider label="Page margins (mm)" value={theme.pageMargin} min={8} max={30} onChange={(v) => patch({ pageMargin: v })} />
           <Slider label="Section spacing" value={theme.sectionGap} min={10} max={56} onChange={(v) => patch({ sectionGap: v })} />
           <Slider label="Photo size" value={theme.photoSize} min={48} max={220} onChange={(v) => patch({ photoSize: v })} />
           <Slider label="Photo roundness" value={theme.photoRadius} min={0} max={50} onChange={(v) => patch({ photoRadius: v })} />
