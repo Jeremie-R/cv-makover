@@ -921,9 +921,33 @@ async function compressImage(url: string, maxSide = 600, quality = 0.82): Promis
   return webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", quality);
 }
 
+async function toDataUrl(url: string): Promise<string> {
+  if (url.startsWith("data:")) return url;
+  const blob = await (await fetch(url)).blob();
+  return await new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result));
+    r.onerror = rej;
+    r.readAsDataURL(blob);
+  });
+}
+
 function PhotoSizeWarning({ url, onCompress }: { url: string; onCompress: (u: string) => void }) {
   const [busy, setBusy] = React.useState(false);
-  const bytes = dataUrlBytes(url);
+  const [remoteBytes, setRemoteBytes] = React.useState(0);
+  React.useEffect(() => {
+    setRemoteBytes(0);
+    if (!url || url.startsWith("data:")) return;
+    let active = true;
+    fetch(url)
+      .then((r) => r.blob())
+      .then((b) => active && setRemoteBytes(b.size))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [url]);
+  const bytes = url.startsWith("data:") ? dataUrlBytes(url) : remoteBytes;
   if (bytes <= PHOTO_LIMIT) return null;
   const kb = Math.round(bytes / 1024);
   return (
@@ -940,7 +964,8 @@ function PhotoSizeWarning({ url, onCompress }: { url: string; onCompress: (u: st
         onClick={async () => {
           setBusy(true);
           try {
-            let out = await compressImage(url);
+            const src = await toDataUrl(url);
+            let out = await compressImage(src);
             if (dataUrlBytes(out) > PHOTO_LIMIT) out = await compressImage(out, 400, 0.7);
             onCompress(out);
           } finally {
