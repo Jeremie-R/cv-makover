@@ -10,9 +10,9 @@ import { AiPanel } from "@/components/cv/AiPanel";
 import { ThemePanel } from "@/components/cv/ThemePanel";
 
 import { CvLibrary, type CvFile } from "@/components/cv/CvLibrary";
-import { FolderOpen } from "lucide-react";
+import { FolderOpen, FileCode } from "lucide-react";
 import { blankCv, defaultCv, normalizeCv, type CvData } from "@/lib/cv-data";
-import { printCv } from "@/lib/cv-export";
+import { printCv, downloadCvHtml } from "@/lib/cv-export";
 import { supabase } from "@/integrations/supabase/client";
 
 const LOCAL_KEY = "cv-editor-draft";
@@ -264,6 +264,19 @@ function CvEditor() {
                 <Save className="mr-1.5 h-3.5 w-3.5" />
               )}
               Save
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                try {
+                  await downloadCvHtml(`${(currentName ?? cv.name ?? "CV").replace(/[^\w-]+/g, "_")}.html`);
+                } catch (e) {
+                  toast.error(e instanceof Error ? e.message : "Export failed");
+                }
+              }}
+            >
+              <FileCode className="mr-1.5 h-3.5 w-3.5" /> HTML
             </Button>
             <Button size="sm" onClick={download} disabled={exporting}>
               {exporting ? (
